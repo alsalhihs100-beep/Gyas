@@ -1,6 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; script-src 'unsafe-inline' 'self' file:;style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline' 'self' file:;style-src 'unsafe-inline'">
 <title>جرّب AI</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -9,12 +9,8 @@ body{margin:0;background:#231913;color:var(--ink);font:15px/1.45 system-ui,sans-
 button,input{font:inherit;color:inherit;border:none;min-width:0;background:none}button{font-weight:600;cursor:pointer;min-height:42px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:24px;white-space:nowrap;transition:background .15s,transform .15s}
 button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid var(--copper)}[hidden]{display:none!important}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#home,#app{height:100vh;height:100dvh;max-width:760px;position:relative;margin:auto}
-#home{background:linear-gradient(0deg,#170b07ec,transparent 49%),url(cover.jpg) center 32%/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:8% 7% max(32px,6vh);color:#fff9f0}
-.word{display:flex;gap:10px;align-items:center;font-weight:750;font-size:clamp(42px,8vh,78px);letter-spacing:-1px}
-.word i{font:italic .73em Georgia,serif;font-weight:400;color:#f5bf90}
-#start{background:var(--paper);color:var(--ink);width:100%;max-width:440px;height:58px;border-radius:32px;margin-top:24px;justify-content:space-between;padding:0 26px;font-size:17px}
-#app{display:flex;flex-direction:column;min-height:590px;background:radial-gradient(ellipse at 45% 29%,#fffdf8 2%,#eae6df 63%,#dcd5ca)}
+#app{height:100vh;height:100dvh;max-width:760px;position:relative;margin:auto}
+#app{display:flex;flex-direction:column;min-height:590px;background:radial-gradient(ellipse at 45% 29%,#e5e3df 2%,#cbc8c1 63%,#b2afa8)}
 header,.between,.line{display:flex;align-items:center;gap:8px}
 header,.between{justify-content:space-between}header{height:64px;padding:10px 18px 0;flex:none}
 #person{max-width:55%;padding:0 4px;gap:10px}
@@ -26,34 +22,16 @@ header,.between{justify-content:space-between}header{height:64px;padding:10px 18
 canvas{display:block;touch-action:none}
 #view{position:absolute;width:100%;height:100%;inset:0}
 .tools{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:grid;gap:8px}
-.tools button,#exit{width:42px;height:42px;padding:0;background:#ffffffba;border:1px solid #ffffff99;backdrop-filter:blur(12px)}
-#guide{position:absolute;right:18px;top:12%;height:76%;width:12px;border-right:1px solid #b8a99b;background:repeating-linear-gradient(0deg,#afa193 0 1px,transparent 1px 11px);background-size:5px 100%;background-repeat:no-repeat;background-position:right;pointer-events:none}
-#guide span{position:absolute;top:45%;right:-9px;white-space:nowrap;padding:4px 7px;border-radius:7px;background:#fff9;direction:rtl;font-size:12px;font-weight:600}
-#exit{position:absolute;right:18px;top:10px}
-#dock{background:var(--paper);border-radius:32px 32px 0 0;box-shadow:0 -8px 30px #6243250b;flex:none;padding:12px 18px max(14px,env(safe-area-inset-bottom))}
-nav{border-radius:26px;display:flex;background:#edeae5;padding:4px;gap:2px}
-nav button{flex:1;font-size:14px;padding:0 4px;color:#71675f}
-nav svg{width:19px}
-nav .on{background:white;color:#29231e;box-shadow:0 2px 6px #49331e12}
-#fields,#cuts{display:flex;overflow-x:auto;scrollbar-width:none;gap:5px;margin:11px -4px}
-#fields::-webkit-scrollbar{display:none}
-#fields button,#cuts button{font-size:14px;color:var(--muted);padding:0 12px}
-#fields .on,#cuts .on,.pair .on{background:#f2e2d8;color:#8e381c}
-#cuts button{flex:1}
+.tools button,#dock{background:var(--paper);border-radius:32px 32px 0 0;box-shadow:0 -8px 30px #6243250b;flex:none;padding:12px 18px max(14px,env(safe-area-inset-bottom))}
+#fields{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+#fields button{flex:0 0 calc(25% - 4px);font-size:clamp(11px,3.35vw,15px);color:#685f59;padding:0 3px;border-radius:15px}
+#fields button.on{background:#352b26;color:#fff}
 #metric{direction:ltr;justify-content:center;gap:18px}
 #metric button{font:26px sans-serif;width:44px;height:44px;border:1px solid #ddd5cc;background:#fff}
 #metric input{font:500 36px/1.25 system-ui;text-align:center;width:86px;padding:0;letter-spacing:-1px}
 #metric span{font-size:13px;color:var(--muted)}
 input[type=range]{display:block;direction:ltr;accent-color:var(--copper);height:38px;width:100%;margin:6px 0 0}
 #range{background:repeating-linear-gradient(90deg,#ddd6ce 0 1px,transparent 1px 8px) center/100% 9px no-repeat}
-#colors{display:flex;align-items:center;gap:9px;direction:ltr}
-#colors button,#custom{width:29px;height:29px;min-height:0;border-radius:50%;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px #0001}
-#colors .on{box-shadow:0 0 0 1.8px #4c3831}
-#custom{position:relative;overflow:hidden;display:block;background:conic-gradient(#dd8375,#f1c355,#65b297,#5473aa,#c773a0,#dd8375)}
-#fabric{position:absolute;inset:0;opacity:0;width:100%;height:100%}
-#pick{background:#302723;color:white;font-size:13px}
-#ward label.line{white-space:nowrap;gap:17px;font-size:13px;color:var(--muted);margin-top:7px}
-#ward input[type=range]{flex:1}
 #overlay{position:absolute;inset:0;background:#1f150f59;z-index:4;display:flex;align-items:flex-end;backdrop-filter:blur(6px)}
 article{width:100%;background:var(--paper);padding:20px 24px 30px;border-radius:30px 30px 0 0;max-height:98%;overflow:auto;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(20px);opacity:.4}}
@@ -62,37 +40,24 @@ h2{font-size:20px;margin:0}
 .pair button{flex:1;border:1px solid var(--line);border-radius:14px;height:50px}
 .solid{width:100%;background:var(--ink);color:white;margin-top:22px;height:52px;border-radius:28px}
 #notice{position:absolute;left:50%;top:68px;transform:translateX(-50%);background:#29221ff0;color:white;padding:9px 20px;border-radius:22px;z-index:9;white-space:nowrap;font-size:14px}
-#sample{max-height:49vh;max-width:100%;width:auto;height:auto;margin:14px auto}
-#crop small{display:block;text-align:center;color:var(--muted)}
-#tones{display:flex;gap:14px;align-items:center;margin-top:20px}
-#tones button{padding:0;min-height:0;width:32px;height:32px;border:3px solid var(--paper)}
-#tones .on{outline:1.5px solid var(--ink)}
-@media(max-width:365px){#dock{padding-inline:10px}#colors{gap:5px}#pick{padding:0 9px}.tools{left:6px}#cuts button{padding:0 6px}}
-@media(max-height:690px){header{height:50px}#dock{padding-block:8px}#fields,#cuts{margin-block:4px}#app{min-height:530px}}
-@media(min-width:760px){#home{padding:44px}}
+@media(max-height:690px){header{height:50px}#dock{padding-block:8px}#fields{margin-block:4px}#app{min-height:530px}}
+@media(max-width:380px){#dock{padding-inline:8px}#fields button{font-size:clamp(10px,3.2vw,12px)}.tools{left:7px}}
 </style>
-<section id=home><div class=word>جرّب <i>AI</i></div><button id=start>دخول <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button></section>
-<main id=app hidden>
+<main id=app>
 <header><button id=person><i data-icon="user"></i><span id=who>ملفي</span></button><button id=save>حفظ</button></header>
 <div id=stage>
 <canvas id=view aria-label="مجسّم ثلاثي الأبعاد"></canvas>
 <div id=guide><span></span></div>
-<div class=tools><button id=front aria-label="العودة للأمام" data-icon="rotate"></button><button id=zoom aria-label="تكبير" data-icon="zoom"></button><button id=compare aria-label="مقارنة" data-icon="split" hidden></button></div>
-<button id=exit hidden data-icon="back" aria-label="رجوع"></button>
+<div class=tools><button id=front aria-label="العودة للأمام" data-icon="rotate"></button><button id=zoom aria-label="تكبير" data-icon="zoom"></button></div>
 </div>
 <div id=dock>
-<nav><button id=bodytab class=on><i data-icon="measure"></i>قياساتي</button><button id=styletab><i data-icon="hanger"></i>غرفة القياس</button></nav>
 <section id=body><div id=fields></div><div class=line id=metric><button id=minus>−</button><div><input id=num inputmode=numeric maxlength=3 aria-label="القيمة"><span>سم</span></div><button id=plus>+</button></div><input id=range type=range aria-label="القياس"></section>
-<section id=ward hidden><div id=cuts><button>قميص</button><button>فستان</button><button>كمّ واسع</button></div>
-<div class=between><button id=pick><i data-icon="photo"></i>قماش</button><div id=colors><label id=custom><input aria-label="لون مخصص" type=color id=fabric value="#ab4b2a"></label></div></div>
-<label class=line>طول القطعة<input type=range id=length min=0 max=100 value=86></label></section>
 </div>
 <div id=overlay hidden>
 <article id=account hidden><div class=between><h2>ملفي</h2><button id=cancel data-icon="close" aria-label="إغلاق"></button></div>
 <input id=name maxlength=32 placeholder="الاسم" aria-label="الاسم" autocomplete=given-name>
 <div class="line pair" id=sex><button>ذكر</button><button>أنثى</button></div>
-<div id=tones><span>البشرة</span></div><button id=accept class=solid>متابعة</button></article>
-<article id=crop hidden><div class=between><h2>عيّنة القماش</h2><button id=discard data-icon="close" aria-label="إغلاق"></button></div><canvas id=sample></canvas><small>اسحب لتحديد النقشة أو المس لاختيار لون</small><button id=apply class=solid>تطبيق</button></article>
+<button id=accept class=solid>دخول</button></article>
 </div>
-<input id=photo type=file accept="image/*" hidden><div id=notice hidden role=status></div></main>
-<script src="mesh.js"></script><script src="render.js"></script><script src="studio.js"></script></html>
+<div id=notice hidden role=status></div></main>
+<script src="mesh.js"></script><script src="render.js"></script><script src="gpu.js"></script><script src="studio.js"></script></html>

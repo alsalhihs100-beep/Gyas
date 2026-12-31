@@ -26,5 +26,5 @@ def verify(path):
   assert num(d[32:])==len(d) and d[12:32]==sha1(d[32:]).digest() and num(d[8:])==zlib.adler32(d[12:])
   assert 'sa.gyas.jarrebai'.encode('utf-16le') in z.read('AndroidManifest.xml')
  return cert.fingerprint(hashes.SHA256())
-assert verify('JarrebAI-1.1.apk')==verify('JarrebAI-2.0.apk')
+assert verify('JarrebAI-3.0.apk')==verify('JarrebAI-2.0.apk')
 print('APK v2 signatures, certificate match and DEX checksums passed')
