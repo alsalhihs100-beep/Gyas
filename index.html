@@ -1,15 +1,34 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<!doctype html><html lang="ar" dir="rtl"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <title>جرب AI</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#163e3b;font:16px sans-serif}main,section{max-width:540px;margin:auto;padding:20px;min-height:100vh}button,input{font:inherit;color:inherit;border:none;border-radius:16px;padding:12px;background:white;min-width:0}button{cursor:pointer;font-weight:bold}button.active,.primary{background:#124e46;color:white}.primary{width:100%;padding:16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-size:22px;font-weight:bold;margin-bottom:16px}b{color:#b47749}small{color:#536c67;font-size:13px}.row>*{flex:1}label{display:block;margin-bottom:7px;font-size:14px}#name{width:100%;margin-bottom:12px}#stage{position:relative;background:radial-gradient(ellipse at center,#fffefa,#e5e4da);border-radius:28px;margin:12px 0;overflow:hidden}canvas{display:block;width:100%;height:clamp(280px,42vh,610px);touch-action:none}#stage button,#stage small{position:absolute;bottom:12px;right:12px;font-size:12px}#stage small{right:auto;left:12px;bottom:20px}#tabs{display:flex;overflow:auto;gap:6px;scrollbar-width:none}#tabs button{white-space:nowrap;font-size:14px}#controls{background:white;border-radius:22px;margin:10px 0;padding:10px 16px}#controls button{background:#edf3ed;font-size:20px;padding:6px 16px}input[type=range]{width:100%;padding:0;accent-color:#116253;direction:ltr;height:26px}#value{font-weight:bold;font-size:23px;width:86px;padding:6px;text-align:center;background:#f4f5ee}#welcome{display:flex;flex-direction:column;text-align:center;justify-content:center;gap:24px;background:radial-gradient(ellipse at top,#d7e6da,transparent 70%)}[hidden]{display:none!important}h1{font-size:44px;margin:0}svg{width:65%;margin:0 auto}#msg{text-align:center;min-height:25px;margin:6px}
+
+#studio{background:white;padding:14px;border-radius:20px;margin-bottom:10px}
+#studio button{background:#f2f3ee;font-size:14px;padding:12px 6px}
+#studio button.active{background:#124e46}
+#studio .row{margin:8px 0}
+#sample{height:auto;max-height:240px;object-fit:contain;width:auto;max-width:100%;margin:auto;border-radius:12px}
+#studio small{display:block;line-height:1.7}
+#fabric{padding:0;width:44px;height:38px;flex:0 0 44px}
+#try{font-size:14px;background:#f4dfbe}
+#status{color:#974617}
+#stage #compare{top:10px;bottom:auto;left:10px;right:auto}#guide{position:absolute;right:12px;top:15px;font-size:13px;font-weight:bold}
 </style>
 <section id=welcome><svg viewBox="0 0 240 260" fill="none" stroke="#12564d" stroke-width="3" stroke-linecap="round"><circle cx="120" cy="130" r="110" fill="#ffffff66" stroke="none"/><path d="M105 53 Q105 80 69 82 L50 96 Q94 124 76 160 Q59 190 68 218 Q120 238 172 218 Q181 190 164 160 Q146 124 190 96 L171 82 Q135 80 135 53Z" fill="#f9f6ed"/><g stroke="#bf8554"><ellipse cx="120" cy="146" rx="84" ry="22" transform="rotate(-15 120 146)"/><path d="M188 49v32m-16-16h32M48 167v18m-9-9h18"/></g></svg><h1>جرّب <b>AI</b></h1><div id=greeting>مجسّمك على مقاساتك</div><button class=primary id=enter>دخول</button></section>
-<main hidden id=editor><header>مجسّمي <button id=back>رجوع</button></header>
-<label for=name>الاسم</label><input id=name maxlength=40 placeholder="اكتب اسمك" required>
+<main hidden id=editor><header>مجسّمي <button id=try>غرفة القياس</button><button id=back>رجوع</button></header>
+<div id=profile><label for=name>الاسم</label><input id=name maxlength=40 placeholder="اكتب اسمك" required>
 <label>الجنس</label><div class=row><button id=male>ذكر</button><button id=female>أنثى</button></div>
-<div id=stage><canvas id=c></canvas><button id=reset>↻ أمامي</button><small>اسحب للتدوير</small></div>
-<div id=tabs></div><div id=controls><div class=row><strong id=title></strong><div style="flex:auto;text-align:left"><input id=value type=number inputmode=numeric> سم</div></div>
+</div><div id=stage><button id=compare hidden>بدون القطعة</button><span id=guide></span><canvas id=c></canvas><button id=reset>↻ أمامي</button><small>اسحب للتدوير</small></div>
+<div id=studio hidden>
+<div class=row><button id=basic>قميص</button><button id=dress>فستان</button><button id=cape>فستان بكاب</button></div>
+<div class=row><button id=pick>＋ صورة الملابس</button><input id=fabric aria-label="لون القماش" type=color value="#ffe6a2"><button id=plain>لون سادة</button></div>
+<input hidden id=photo type=file accept="image/*"><small id=status></small>
+<div hidden id=crop><small>حدّد جزءًا من القماش بالسحب على الصورة، أو المس نقطة لاختيار لونها.</small><canvas id=sample></canvas></div>
+<label for=length>طول القطعة</label><input type=range min=0 max=100 value=85 id=length>
+<small>معاينة تقريبية للون والنقشة على قصّة جاهزة.</small>
+</div>
+<div id=measure><div id=tabs></div><div id=controls><div class=row><strong id=title></strong><div style="flex:auto;text-align:left"><input id=value type=number inputmode=numeric> سم</div></div>
 <div class=row dir=ltr><button id=minus>−</button><input style="flex:6" id=slider type=range><button id=plus>+</button></div></div>
-<button class=primary id=save>حفظ القياسات</button><div id=msg role=status></div></main>
+<button class=primary id=save>حفظ القياسات</button><div id=msg role=status></div></div></main>
 <script>
 const $=id=>document.getElementById(id),fields=['الطول','عرض الكتفين','الصدر','الخصر','الأرداف','الفخذ','الذراع'],lo=[140,30,65,50,70,35,18],hi=[210,60,155,150,160,95,55];
 let data=JSON.parse(localStorage.getItem('profile')||'null')||{name:'',sex:1,sizes:[[178,45,100,85,98,56,32],[165,38,90,69,98,55,27]]},i=0,angle=.24;
@@ -28,8 +47,74 @@ const c=$('c'),ctx=c.getContext('2d'),pi=Math.PI;let start,pending=false;
 c.onpointerdown=e=>{start=e.clientX;c.setPointerCapture(e.pointerId)};
 c.onpointermove=e=>{if(start!=null){angle+=(e.clientX-start)*.017;start=e.clientX;if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}};
 c.onlostpointercapture=()=>start=null;$('reset').onclick=()=>{angle=0;draw()};window.onresize=draw;
+let style=0,pattern=null,pickStart=null,raw=null;
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+let previous=0;
+$('compare').onclick=()=>{
+ if(style){previous=style;garment(0)}else garment(previous||1)
+};
+function garment(n){
+ $('compare').textContent=n?'بدون القطعة':'عرض القطعة';
+ style=n;
+ ['basic','dress','cape'].forEach((id,k)=>$(id).classList.toggle('active',n===k));
+ draw()
+}
+function studio(open){
+ $('compare').hidden=$('studio').hidden=!open;$('profile').hidden=$('measure').hidden=open;
+ $('try').textContent=open?'المقاسات':'غرفة القياس';
+ if(open&&!style)garment(data.sex?3:1);else draw();
+ scrollTo(0,0)
+}
+$('try').onclick=()=>studio($('studio').hidden);
+['basic','dress','cape'].forEach((id,j)=>$(id).onclick=()=>garment(j+1));
+$('pick').onclick=()=>$('photo').click();
+$('fabric').oninput=$('plain').onclick=()=>{pattern=null;draw()};
+$('length').oninput=()=>draw();
+const sw=$('sample');
+function sampleBox(x,y,w,h){
+ const tile=document.createElement('canvas');tile.width=48;tile.height=80;
+ let g=tile.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,48,80);
+ g.drawImage(raw,x,y,w,h,0,0,48,80);
+ pattern=g.getImageData(0,0,48,80).data;if(!style)garment(previous||1);else draw()
+}
+$('photo').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ $('status').textContent='';
+ if(file.size>20000000){$('status').textContent='اختر صورة أصغر من ٢٠ ميغابايت';return}
+ let url=URL.createObjectURL(file);
+ try{
+ let img=new Image();img.src=url;await img.decode();
+ raw=document.createElement('canvas');let k=Math.min(1,850/Math.max(img.width,img.height));
+ raw.width=sw.width=Math.max(1,Math.round(img.width*k));raw.height=sw.height=Math.max(1,Math.round(img.height*k));
+ raw.getContext('2d').drawImage(img,0,0,sw.width,sw.height);
+ $('crop').hidden=false;
+ box([sw.width*.43,sw.height*.42],[sw.width*.57,sw.height*.58],true)
+ }catch{$('status').textContent='تعذّرت قراءة الصورة، جرّب لقطة شاشة'}finally{URL.revokeObjectURL(url)}
+};
+function point(e){let b=sw.getBoundingClientRect();return [Math.max(0,Math.min(sw.width-1,(e.clientX-b.left)*sw.width/b.width)),Math.max(0,Math.min(sw.height-1,(e.clientY-b.top)*sw.height/b.height))]}
+function box(a,b,apply){
+ let x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),w=Math.abs(a[0]-b[0]),h=Math.abs(a[1]-b[1]);
+ let g=sw.getContext('2d');g.clearRect(0,0,sw.width,sw.height);g.drawImage(raw,0,0);
+ g.lineWidth=sw.width/80;g.strokeStyle='#103d37';g.strokeRect(x,y,w,h);g.lineWidth/=2;g.strokeStyle='white';g.strokeRect(x,y,w,h);
+ if(!apply)return;
+ if(w<4||h<4){
+ let px=raw.getContext('2d').getImageData(x,y,1,1).data;
+ $('fabric').value='#'+[...px.slice(0,3)].map(n=>n.toString(16).padStart(2,'0')).join('');
+ pattern=null;draw()
+ }else sampleBox(x,y,w,h)
+}
+sw.onpointerdown=e=>{pickStart=point(e);sw.setPointerCapture(e.pointerId)};
+sw.onpointermove=e=>{if(pickStart)box(pickStart,point(e),false)};
+sw.onpointerup=e=>{if(pickStart)box(pickStart,point(e),true);pickStart=null;scrollTo(0,0)};
+sw.onpointercancel=()=>pickStart=null;
+function textile(a,y,base){
+ if(!pattern)return base;
+ let u=Math.floor(47*(.5+.5*Math.sin(a))),v=Math.floor(79*Math.abs(Math.sin((82-y)*.053)));
+ let k=4*(48*v+u);return [pattern[k],pattern[k+1],pattern[k+2]]
+}
 function draw(){
 if($('editor').hidden)return;
+$('guide').textContent=size()[0]+' سم';
 let [h,w,ch,wa,hp,th,arm]=size(),f=data.sex,B=ch/5.65,W=wa/5.65,H=hp/5.65,T=th/6.4,A=arm/6.4,S=w/2;
 let d=Math.min(2,devicePixelRatio),width=c.clientWidth,height=c.clientHeight;
 c.width=width*d;c.height=height*d;let scale=Math.min(height/221,width/112);ctx.setTransform(scale*d,0,0,scale*d,width*d/2,(height-9)*d);
@@ -46,11 +131,19 @@ dense.push(rows[rows.length-1]);
 for(let [y,r,t,x=0,z=0] of dense){
 let ring=[];for(let k=0;k<=36;k++){let a=k*pi/18,X=x*side+r*Math.sin(a),Z=z+t*Math.cos(a);let p=[X*ca+Z*sa,-y*h/100,Z*ca-X*sa];ring.push(p);
 if(prev&&k){let q=ring[k-1],u=prev[k-1],v=prev[k],dx=p[0]-q[0],dz=p[2]-q[2],dy=q[1]-u[1];if(dx<=0)continue;
-let nx=-dz,ny=(dz*(q[0]-u[0])-dx*(q[2]-u[2]))/dy,nz=dx,L=Math.hypot(nx,ny,nz),light=.68+.33*(-.5*nx-.54*ny+.67*nz)/L;
-faces.push([(p[2]+q[2]+u[2]+v[2])/4,[q,p,v,u],'rgb('+color.map(n=>Math.round(n*light))+')'])}}
+let nx=-dz,ny=(dz*(q[0]-u[0])-dx*(q[2]-u[2]))/dy,nz=dx,L=Math.hypot(nx,ny,nz),light=.74+.31*(-.5*nx-.54*ny+.67*nz)/L;
+faces.push([(p[2]+q[2]+u[2]+v[2])/4,[q,p,v,u],'rgb('+(color===cloth?textile(a,y,color):color).map(n=>Math.min(255,Math.round(n*light)))+')'])}}
 prev=ring}}
-let skin=[210,157,122],cloth=[41,102,95],dark=[32,64,65];
-mesh([[49,H*.99,H*.8,0,-.8],[51,H,H*.78,0,-1],[54,H*.95,H*.72],[58,W*1.04,W*.8],[61,W,W*.8],[65,(B+W)/2,W*.4+B*.39],[69,B*.94,B*.75],[72,B,B*.8,0,f?1.4:.4],[75,B*.99,B*.76],[78,S*.93,10],[80,S*.88,8],[81,10,7],[82,6,6]],cloth);
+let skin=[210,157,122],cloth=style?rgb($('fabric').value):[41,102,95],dark=[32,64,65];
+let hem=style>=2?36-Number($('length').value)*.31:49-Number($('length').value||50)*.11;
+if(style===3){
+ for(let j=0;j<52;j++){
+ let a=2*pi*j/52,x=(H+9.5)*Math.sin(a),z=(H*.85+6)*Math.cos(a);
+ mesh([[hem-.8-.6*Math.sin(j*12),.12,.12,x*1.04,z*1.04],[hem+.45,1.6,1.6,x,z],[hem+1.5,.5,.5,x*.99,z*.99]],cloth)
+ }
+}
+let skirt=style>=2?[[hem,H+9,H*.85+6],[hem+1,H+9.5,H*.85+6],[40,H+3,H*.8+2],[47,H+1,H*.8+1,0,-.6]]:hem<49?[[hem,H+1,H*.82+1]]:[];
+mesh([...skirt,[49,H*.99,H*.8,0,-.8],[51,H,H*.78,0,-1],[54,H*.95,H*.72],[58,W*1.04,W*.8],[61,W,W*.8],[65,(B+W)/2,W*.4+B*.39],[69,B*.94,B*.75],[72,B,B*.8,0,f?1.4:.4],[75,B*.99,B*.76],[78,S*.93,10],[80,S*.88,8],[81,10,7],[82,6,6]],cloth);
 mesh([[81,5.7,5.7],[85,5,5],[89,6,6]],skin);
 mesh([[86.8,1,2,0,6],[87.8,4.7,6,0,3],[90,7,8,0,1],[93,7.8,9],[96,7.6,8.7],[98,6,7],[99.7,2,3]],skin);
 mesh([[88.8,.5,.3,0,9.8],[89.1,2,.6,0,9.7],[89.35,.8,.4,0,9.7]],[147,73,65]);
@@ -60,7 +153,12 @@ mesh([[94.6,8,9.3],[96.5,7.9,9],[98.5,6,7],[99.8,3,4],[100,.1,.1]],dark);
 mesh([[90.8,.3,.3,0,9],[91.4,1.3,1.5,0,9],[93,.45,.6,0,8.8]],skin);
 for(let s of [-1,1]){
 let X=H*.49,U=Math.max(S-1,B+A*.6),E=Math.max(U+6,H+A+2);
-mesh([[0,4,10,X+2,4],[2,4.5,11,X+2,4],[4,3.7,7,X+2,1],[6,3,3.6,X+2],[11,3.6,4,X+1],[17,5.2,6.1,X+1,-1],[21,5.5,6,X+1,-1],[25,4.8,5.4,X,0],[28,5.4,6,X,1],[32,T*.74,T*.87,X],[40,T*.97,T*1.07,X],[46,T,T*1.14,X],[49,H*.48,H*.69,X,-1],[50,H*.4,H*.59,X,-1]],dark,s);
+if(style===3&&s===-1){
+ mesh([[hem+1,8,8,E+6,-2],[hem+3,9,9,E+6,-2],[39,10,10,E+4,-1],[48,9,9,E+3,0],[62,A+3,A+4,E-1],[74,A+1.7,A+2,U+1],[78,A+1,A+1,U],[80,1,2,U-2]],cloth,s)
+}
+let leg=[[0,4,10,X+2,4],[2,4.5,11,X+2,4],[4,3.7,7,X+2,1],[6,3,3.6,X+2],[11,3.6,4,X+1],[17,5.2,6.1,X+1,-1],[21,5.5,6,X+1,-1],[25,4.8,5.4,X,0],[28,5.4,6,X,1],[32,T*.74,T*.87,X],[40,T*.97,T*1.07,X],[46,T,T*1.14,X],[49,H*.48,H*.69,X,-1],[50,H*.4,H*.59,X,-1]];
+if(style>=2)leg=leg.filter(row=>row[0]<hem+5);
+mesh(leg,dark,s);
 mesh([[43,2.5,2.9,E+3],[44,2.4,2.8,E+3],[47,2.8,3,E+2],[54,A*.84,A*.91,E+1],[59,A*.76,A*.83,E],[62,A*.8,A*.85,E-1],[68,A,A*1.06,(U+E)/2],[74,A*1.1,A*1.15,U+1],[77,A,A*1.08,U],[79,A*.72,A*.8,U-1],[80,.7,1,U-2]],cloth,s);
 mesh([[33.6,.5,.8,E+2,3],[36,1.4,2.5,E+3,2],[40,2,3,E+3,1],[43.5,2.1,2.5,E+3]],skin,s);
 mesh([[37.8,.5,.6,E+1,4],[40,1,1.3,E+1.4,3],[41,.7,.9,E+2,2]],skin,s);
