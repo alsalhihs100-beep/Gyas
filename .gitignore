@@ -1,0 +1,7 @@
+signing.p12
+password
+*.apk
+*.p12
+*.zip
+.env
+__pycache__/
