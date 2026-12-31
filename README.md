@@ -1,8 +1,9 @@
-# جرّب AI 3.0
-مجسّم مانيكان للقياسات فقط. اختر القياس، ثم استخدم شريط التمرير أو اكتب القيمة بالسنتيمتر. اسحب للدوران وقرّب بإصبعين. يحفظ زر الحفظ الاسم والجنس وقياسات النموذجين على الهاتف. الأبعاد والتناسب تقديرية.
+# جرّب AI 4.0
 
-The offline studio uses a smooth, featureless display mannequin, lofted head, baked ambient occlusion and local measurement deformation. The two poses derive from CC0 MakeHuman hm08 [base](https://github.com/makehumancommunity/mpfb2/blob/master/src/mpfb/data/3dobjs/base.obj) and [adult targets](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/targets/macrodetails). Each source data file contains the CC0 notice.
+اختر النموذج ثم القياس. تقترب الكاميرا من المنطقة، ثم يظهر مسار الشريط، ثم حقل الإدخال الجانبي. زر «كامل» يعيد عرض الجسم. المقاسات بالسنتيمتر والمعاينة تقديرية. يحفظ زر «حفظ» الاسم والقياسات على الجهاز.
 
-WebGL 2 and the software rendering fallback share the same mesh. Run node check.js to check the CPU path, profile migration and dimension changes. preview.js exports test buffers to /tmp. Open index.html for development.
+The two featureless mannequins derive from CC0 MakeHuman hm08 [base](https://github.com/makehumancommunity/mpfb2/blob/master/src/mpfb/data/3dobjs/base.obj) and [adult targets](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/targets/macrodetails). The sculpted models use separate proportions, lofted heads and baked occlusion. WebGL 2 and the CPU fallback share geometry and projection. tape.js derives a path from cross sections of the posed mesh. The tick marks are visual guides.
 
-Build using Python 3 with cryptography. Keep signing.p12 private, set JARREB_PASSWORD and run python build.py. Place the previous JarrebAI-2.0.apk beside the new build before running python verify.py. Preserve the signing certificate and application ID and increment versionCode for future updates.
+Run node check.js for legacy profile migration, both models, timing, switching mid-animation, Arabic digit entry and all fourteen measurement changes. EXPORT=1 node check.js additionally exports geometry, guide SVG and camera settings to /tmp for offline renderer tests.
+
+Build with Python 3 and cryptography. Keep the original signing.p12 private and set JARREB_PASSWORD before running python build.py. Place JarrebAI-3.0.apk beside the current build and run python verify.py. Keep the package ID and signing certificate, increasing versionCode for future updates.

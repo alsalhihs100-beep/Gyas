@@ -5,13 +5,14 @@ const buf=Uint8Array.from(atob(encoded),s=>s.charCodeAt(0)).buffer,N=counts[0],
  proj=new Float32Array(N*5);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,
  smooth=(a,b,x)=>{let t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+let shoulderWidth=38;let offsetX=0,offsetY=0;
 let modelH,baseH,visible=[],depth,pixels,selected=0;
 const level=[1,.8,.732,.62,.505,.425,.695];
 function shape(sex,size){
  const [h,w,c,b,g,t,r]=size,H=sex?165:178;
  // Reference perimeters from intersections of the posed surface with horizontal planes.
  const [W,C,B,G,T,R]=sex?[38,85.63,67.97,90.98,47.87,25]:[45,94.02,75.76,92.03,48.63,29.09];
- modelH=h;baseH=H;
+ modelH=h;baseH=H;shoulderWidth=w;
  const chest=c/C-1,mid=b/B-1,hip=g/G-1,leg=t/T-1,arm=r/R-1,shoulder=w/W-1;
  const sideClearance=Math.max(0,(g-G)*.19,(b-B)*.21,(c-C)*.17,(t-T)*.19)+(r-R)*.095;
  for(let i=0;i<N;i++){
@@ -40,6 +41,18 @@ function shape(sex,size){
   for(let o of [a,d,e]){normal[o]+=nx;normal[o+1]+=ny;normal[o+2]+=nz}
   visible.push(j)
  }
+ // Spread face normals across shared edges to remove high-frequency creases.
+ const nb=new Float32Array(normal.length);
+ for(let pass=0;pass<2;pass++){
+  nb.fill(0);
+  for(let j=0;j<ix.length;j+=3){
+   let a=ix[j]*3,b=ix[j+1]*3,c=ix[j+2]*3;
+   for(let k=0;k<3;k++){
+    nb[a+k]+=normal[b+k]+normal[c+k];nb[b+k]+=normal[a+k]+normal[c+k];nb[c+k]+=normal[a+k]+normal[b+k]
+   }
+  }
+  for(let k=0;k<normal.length;k++)normal[k]=normal[k]*.48+nb[k]*.043
+ }
  for(let k=0;k<normal.length;k+=3){
   const f=1/(Math.hypot(normal[k],normal[k+1],normal[k+2])||1);
   normal[k]*=f;normal[k+1]*=f;normal[k+2]*=f
@@ -53,7 +66,7 @@ function render(width,height,yaw,pitch,zoom,center){
  scale=Math.min(width/94,height/center[1])*zoom;
  for(let i=0;i<N;i++){
  let k=i*3,p=i*5,X=P[k],Y=P[k+1]-center[0],Z=P[k+2],z=Z*ca-X*sa;
- proj[p]=width/2+(X*ca+Z*sa)*scale;proj[p+1]=height/2-(Y*cb-z*sb)*scale;proj[p+2]=z*cb+Y*sb;
+ proj[p]=width*(.5+offsetX)+(X*ca+Z*sa)*scale;proj[p+1]=height*(.5+offsetY)-(Y*cb-z*sb)*scale;proj[p+2]=z*cb+Y*sb;
  let x=normal[k]*ca+normal[k+2]*sa,n=normal[k+2]*ca-normal[k]*sa,y=normal[k+1]*cb-n*sb;
  n=n*cb+normal[k+1]*sb;
  let key=cl(.25-.55*x+.55*y+.51*n);
@@ -76,13 +89,7 @@ function render(width,height,yaw,pitch,zoom,center){
  let q=y*width+x,z=proj[a+2]*w+proj[b+2]*u+proj[c+2]*v;
  if(z<=depth[q])continue;depth[q]=z;
  let light=proj[a+3]*w+proj[b+3]*u+proj[c+3]*v,spec=proj[a+4]*w+proj[b+4]*u+proj[c+4]*v;
- let red=226,green=218,blue=204;
- const Y=P[i*3+1]*w+P[ix[j+1]*3+1]*u+P[ix[j+2]*3+1]*v;
- const X=P[i*3]*w+P[ix[j+1]*3]*u+P[ix[j+2]*3]*v;
- const limb=(meta[i*2]*w+meta[ix[j+1]*2]*u+meta[ix[j+2]*2]*v)>.32;
- if(selected&&Math.abs(Y-level[selected]*modelH)<.55&&(selected===6?limb&&X>0:selected===5?!limb&&X>0:selected===1||!limb)){
-   red=196;green=86;blue=36;light=.6+.4*light;spec*=.2
- }
+ let red=232,green=228,blue=214;
  q*=4;pixels[q]=red*light+spec;pixels[q+1]=green*light+.86*spec;pixels[q+2]=blue*light+.74*spec;pixels[q+3]=255
  }
  }
