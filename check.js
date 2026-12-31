@@ -1,25 +1,22 @@
-const fs=require('fs'),assert=require('assert'),vm=require('vm');
-const html=fs.readFileSync('index.html','utf8'),js=html.split('<script>')[1].split('</script>')[0];
-let nodes={},paths=[],path='',saved;
-function element(){return {children:[],append(b){this.children.push(b)},classList:{toggle(){}},clientWidth:360,clientHeight:355,getContext(){return context}}}
-const context={beginPath(){path=''},setTransform(){paths=[]},ellipse(){},closePath(){},lineTo(x,y){assert(Number.isFinite(x+y));path+=x.toFixed(2)+','+y.toFixed(2)+' '},stroke(){paths.push([path,this.fillStyle])},fill(){}};
-function run(){vm.runInNewContext(js,{scrollTo(){},document:{getElementById:id=>nodes[id]??=element(),createElement:element},window:{},devicePixelRatio:1,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v}});nodes.enter.onclick()}
-run();nodes.length.value=85;nodes.fabric.value='#ffe6a2';nodes.studio={hidden:true};nodes.name.value='حسن';
-fs.writeFileSync('model.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -210 120 220" width="240" height="440">'+paths.map(([p,c])=>'<polygon points="'+p+'" fill="'+c+'" stroke="'+c+'" stroke-width=".3"/>').join('')+'</svg>');
-for(let sex of ['female','male']){
- nodes[sex].onclick();
- for(let tab of nodes.tabs.children){
- tab.onclick();let before=JSON.stringify(paths);nodes.plus.onclick();assert(before!==JSON.stringify(paths))}
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+let store=JSON.stringify({name:'حسن',sex:0,sizes:[[179,44,99,84,99,56,33],[165,38,90,69,98,55,27]]});
+let html=fs.readFileSync('index.html','utf8'),queue=[],last;
+function el(){return {style:{setProperty(){}},children:[],firstElementChild:{},dataset:{},clientWidth:220,clientHeight:350,classList:{toggle(){}},append(x){this.children.push(x)},setAttribute(){},getContext(){return {putImageData(d){last=d.pix}}}}}
+let nodes=Object.fromEntries(Array.from(html.matchAll(/ id=([a-zA-Z]+)/g),m=>[m[1],el()]));
+for(let [k,n] of Object.entries({cuts:3,sex:2,tones:1,colors:1}))nodes[k].children=Array.from({length:n},el);
+let context=vm.createContext({document:{getElementById:n=>nodes[n],createElement:el,querySelectorAll:()=>[]},window:{addEventListener(){}},atob,ImageData:class{constructor(pix){this.pix=pix}},devicePixelRatio:1,requestAnimationFrame:f=>queue.push(f),setTimeout(){},clearTimeout(){},localStorage:{getItem:()=>store,setItem:(k,v)=>store=v}});
+let run=s=>vm.runInContext(s,context);
+for(let f of ['mesh.js','render.js','studio.js'])run(fs.readFileSync(f,'utf8'));
+function flush(){while(queue.length)queue.shift()();assert(last.some(x=>x>0));return Buffer.from(last)}
+nodes.start.onclick();flush();assert.equal(nodes.num.value,179);
+for(let sex of [1,0]){
+ nodes.person.onclick();nodes.sex.children[sex].onclick();nodes.accept.onclick();flush();
+ for(let i=0;i<7;i++){
+ run('choose('+i+')');let a=flush();nodes.plus.onclick();let b=flush();assert(!a.equals(b));nodes.minus.onclick();flush()
+ }
+ nodes.styletab.onclick();
+ for(let btn of nodes.cuts.children){btn.onclick();let a=flush();nodes.compare.onclick();assert(!a.equals(flush()));nodes.compare.onclick();assert(a.equals(flush()))}
+ nodes.bodytab.onclick()
 }
-nodes.save.onclick();nodes={};run();assert.equal(nodes.value.value,179);assert.equal(nodes.name.value,'حسن');let first=JSON.stringify(paths);nodes.reset.onclick();assert(first!==JSON.stringify(paths));console.log('Passed')
-nodes.length.value=85;nodes.fabric.value='#ffe6a2';nodes.studio={hidden:true};
-nodes.female.onclick();nodes.try.onclick();assert(!nodes.studio.hidden);
-const cape=JSON.stringify(paths);
-nodes.dress.onclick();assert(JSON.stringify(paths)!==cape);
-nodes.basic.onclick();assert(JSON.stringify(paths)!==cape);
-nodes.cape.onclick();nodes.length.value=100;nodes.length.oninput();assert(JSON.stringify(paths)!==cape);
-fs.writeFileSync('dress.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -210 120 220" width="240" height="440">'+paths.map(([p,c])=>'<polygon points="'+p+'" fill="'+c+'" stroke="'+c+'" stroke-width=".3"/>').join('')+'</svg>');
-const beforeCompare=JSON.stringify(paths);
-nodes.compare.onclick();assert.notEqual(JSON.stringify(paths),beforeCompare);
-nodes.compare.onclick();assert.equal(JSON.stringify(paths),beforeCompare);
-console.log('Wardrobe passed')
+nodes.save.onclick();assert.equal(JSON.parse(store).sizes[0][0],179);
+console.log('Profile, 14 adjustments, six cuts and comparisons passed');

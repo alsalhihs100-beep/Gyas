@@ -8,9 +8,9 @@ def H(*v):return struct.pack('<%dH'%len(v),*v)
 def align(x):return x+b'\0'*(-len(x)%4)
 def u(n):return bytes([n]) if n<128 else bytes([128+n%128])+u(n>>7)
 pkg='sa.gyas.jarrebai'
-versionCode=2
+versionCode=3
 def manifest():
- ids=dict(theme=0x1010000,label=0x1010001,name=0x1010003,exported=0x1010010,minSdkVersion=0x101020c,versionCode=0x101021b,versionName=0x101021c,targetSdkVersion=0x1010270,allowBackup=0x1010280)
+ ids=dict(icon=0x1010002,theme=0x1010000,label=0x1010001,name=0x1010003,exported=0x1010010,minSdkVersion=0x101020c,versionCode=0x101021b,versionName=0x101021c,targetSdkVersion=0x1010270,allowBackup=0x1010280)
  strings=list(ids)
  def idx(s):
   if s not in strings:strings.append(s)
@@ -21,7 +21,7 @@ def manifest():
   a=b''
   for k,val in sorted(attrs.items(),key=lambda kv:ids.get(kv[0],0)):
    if isinstance(val,str):typ,x=3,idx(val)
-   elif k=='theme':typ,x=1,val
+   elif k in ('theme','icon'):typ,x=1,val
    elif isinstance(val,bool):typ,x=18,-int(val)
    else:typ,x=16,val
    a+=I(ns if k in ids else -1,idx(k),x if typ==3 else -1,8+(typ<<24),x)
@@ -29,8 +29,8 @@ def manifest():
   return node(258,head+H(20,20,len(attrs),0,0,0)+a)+children+node(259,head)
  intent=tag('intent-filter',{},tag('action',{'name':'android.intent.action.MAIN'})+tag('category',{'name':'android.intent.category.LAUNCHER'}))
  activity=tag('activity',dict(name=pkg+'.Main',exported=True),intent)
- app=tag('application',dict(label='جرب AI',theme=0x01030241,allowBackup=False),activity)
- body=tag('manifest',dict(package=pkg,versionCode=versionCode,versionName='1.1'),tag('uses-sdk',dict(minSdkVersion=26,targetSdkVersion=34))+app)
+ app=tag('application',dict(icon=0x7f010000,label='جرب AI',theme=0x01030241,allowBackup=False),activity)
+ body=tag('manifest',dict(package=pkg,versionCode=versionCode,versionName='2.0'),tag('uses-sdk',dict(minSdkVersion=26,targetSdkVersion=34))+app)
  pair=I(idx('android'),ns)
  offsets=[];data=b''
  for s in strings:
@@ -109,11 +109,34 @@ def dex():
  body=header+stringids+I(*map(S,types))+protoids+fieldids+methodids+I(T(main),1,T(act),0,-1,0,cls,0)+I(T(client),1,T(chrome),0,-1,0,cls2,0)+data
  body=hashlib.sha1(body).digest()+body
  return b'dex\n035\0'+I(zlib.adler32(body))+body
+def resources():
+ def chunk(kind,head,body):
+  return H(kind,len(head)+8)+I(len(head)+len(body)+8)+head+body
+ def pool(s):
+  return chunk(1,I(1,0,0,32,0),I(0)+align(H(len(s))+s.encode('utf-16le')+H(0)))
+ types=pool('drawable')
+ keys=pool('logo')
+ spec=chunk(0x202,I(1,1),I(0))
+ config=I(64)+bytes(60)
+ entry=H(8,0)+I(0)+H(8,0x0300)+I(0)
+ res=chunk(0x201,I(1,1,88)+config,I(0)+entry)
+ pack=chunk(0x200,I(127)+pkg.encode('utf-16le').ljust(256,b'\0')+I(288,1,288+len(types),1,0),types+keys+spec+res)
+ return chunk(2,I(1),pool('res/drawable/logo.png')+pack)
 def apk():
  key,cert,_=pkcs12.load_key_and_certificates(open('signing.p12','rb').read(),os.environ['JARREB_PASSWORD'].encode())
  buf=io.BytesIO()
  with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
-  z.writestr('AndroidManifest.xml',manifest());z.writestr('classes.dex',dex());z.write('index.html','assets/index.html')
+  # Store resource table on a four-byte boundary.
+  entry=zipfile.ZipInfo('resources.arsc')
+  entry.extra=H(0xffff,0)
+  z.writestr(entry,resources())
+  z.write('icon.png','res/drawable/logo.png')
+  z.writestr('AndroidManifest.xml',manifest());z.writestr('classes.dex',dex())
+  html=open('index.html').read()
+  for name in ['mesh.js','render.js','studio.js']:
+   html=html.replace('<script src="'+name+'"></script>','<script>'+open(name).read()+'</script>')
+  z.writestr('assets/index.html',html)
+  z.write('cover.jpg','assets/cover.jpg')
  raw=buf.getvalue();end=raw[-22:];offset=int.from_bytes(end[16:20],'little')
  a,b=raw[:offset],raw[offset:-22]
  sha=lambda v:hashlib.sha256(v).digest()
@@ -129,5 +152,5 @@ def apk():
  block=Q(len(value))+value
  size=Q(len(block)+24)
  block=size+block+size+b'APK Sig Block 42'
- open('JarrebAI-1.1.apk','wb').write(a+block+b+end[:16]+I(offset+len(block))+end[20:])
+ open('JarrebAI-2.0.apk','wb').write(a+block+b+end[:16]+I(offset+len(block))+end[20:])
 if __name__=='__main__':apk()
