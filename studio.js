@@ -15,8 +15,8 @@ const icons={
 const icon=k=>'<svg viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
 for(const e of document.querySelectorAll('[data-icon]'))e.innerHTML=icon(e.dataset.icon);
 const fields=['الطول','عرض الكتفين','الصدر','الخصر','الأرداف','الفخذ','الذراع'];
-const lo=[140,30,65,50,70,35,18],hi=[210,60,155,150,160,95,55];
-let data={name:'',sex:1,sizes:[[178,45,100,85,98,56,32],[165,38,90,69,98,55,27]]};
+const lo=[140,30,65,50,70,35,18,1],hi=[210,60,155,150,160,95,55,500];
+let data={name:'',sex:1,sizes:[[178,45,100,85,98,56,32,null],[165,38,90,69,98,55,27,null]]};
 try{
  const old=JSON.parse(localStorage.getItem('profile'));
  if(old?.sizes?.length===2){
@@ -49,6 +49,7 @@ function goal(){
  const {w,h,base}=metrics(),height=size()[0];
  if(field<0)return {yaw:0,pitch:0,zoom:Math.min(1,(w-8)/(base*76)),focus:.5,shift:0,cx:0,cz:0};
  let shift=0;
+ if(field===7)return {yaw:0,pitch:0,zoom:.96,focus:.5,shift,cx:0,cz:0};
  if(!field)return {yaw:0,pitch:0,zoom:.86,focus:.5,shift,cx:0,cz:0};
  let width=Math.max(cut?.width||1,[0,43,36,32,39,26,20][field]);
  let zoom=cl(Math.min((.66)*w/(width*base),h/(base*(field>=5?47:65))),1,4);
@@ -56,11 +57,23 @@ function goal(){
 }
 const ease=t=>t*t*(3-2*t);
 function paint(rebuild=false){dirty=dirty||rebuild;if(!frame)frame=requestAnimationFrame(draw)}
+let spinning=false,lastTime=0;
+function spin(on){
+ spinning=on;lastTime=0;
+ $('spin').textContent=on?'Ⅱ':'360°';
+ $('spin').setAttribute('aria-pressed',on);
+ if(on)paint()
+}
+$('spin').onclick=()=>{if(!transition)spin(!spinning)};
 function draw(now){
  frame=0;
+ if(spinning){
+  if(lastTime)pose.yaw+=Math.min(80,now-lastTime)*.00065;
+  lastTime=now;paint()
+ }
  if(!view.clientWidth)return;
  const {w,h,span,base}=metrics(),height=size()[0];
- if(dirty){shape(data.sex,size());if(field<0)sections=fields.map((_,i)=>section(i));cut=field>0?section(field):null}
+ if(dirty){shape(data.sex,size());if(field<0)sections=fields.map((_,i)=>section(i));cut=field>0&&field<7?section(field):null}
  if(reframe&&!transition){let target=goal();pose.cx=target.cx;pose.cz=target.cz;pose.zoom=Math.min(pose.zoom,target.zoom);reframe=false}
  if(transition){
   const t=transition;if(t.start==null)t.start=now;
@@ -69,6 +82,11 @@ function draw(now){
    let diff=dest[key]-t.from[key];
    if(key==='yaw')diff=Math.atan2(Math.sin(diff),Math.cos(diff));
    pose[key]=t.from[key]+diff*ease(move)
+  }
+  if(field>=0&&t.ms>1){
+   const arc=Math.sin(Math.PI*move)**2;
+   pose.yaw+=arc*[.78,0,-.68,.89,.25,-.7,.73,1.28][field];
+   pose.pitch+=arc*.12
   }
   progress=field<0?0:ease(cl((elapsed-t.ms)/t.line));
   if(elapsed>=t.ms+(field<0?0:t.line)){
@@ -98,16 +116,21 @@ function refresh(){
  mark('sex',data.sex);
  $('mapHeader').hidden=$('reset').hidden=!map;
  $('detailHeader').hidden=$('entry').hidden=map;
- $('current').textContent=fields[field]||'';
+ $('spin').hidden=$('weight').hidden=!map;
+ $('weight').textContent=size()[7]?'الوزن  '+size()[7]+' كجم':'الوزن';
+ $('unit').textContent=field===7?'كجم':'سم';
+ $('current').textContent=map?'':'إدخال '+(fields[field]||'الوزن');
  if(!map)reading()
 }
-function reading(){$('num').value=size()[field]}
+function reading(){$('num').value=size()[field]??''}
 function move(){
+ spin(false);
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- transition={from:{...pose},start:null,ms:reduce?1:(field<0?500:720),line:reduce?1:820};
+ transition={from:{...pose},start:null,ms:reduce?1:(field<0?500:720),line:reduce||field===7?1:820};
  $('entry').classList.toggle('wait',true);
  quick=false;progress=0;reframe=false;fingers.clear();paint(true)
 }
+$('weight').onclick=()=>choose(7);
 function choose(n){
  field=selected=n;
  if(n>=0){baseline=size()[n]}
@@ -119,17 +142,19 @@ function change(n){
  reframe=true;reading();paint(true)
 }
 $('num').onfocus=e=>e.target.select();
-$('num').onchange=e=>{
- if(field<0)return;
- let raw=e.target.value.trim().replace(/[٠-٩]/g,v=>v.charCodeAt(0)-1632).replace(/[٫,]/,'.');
- let val=raw?Number(raw):NaN;
- if(!Number.isFinite(val)||val<lo[field]||val>hi[field])notice(lo[field]+' – '+hi[field]+' سم');
- change(val)
-};
-$('num').onkeydown=e=>{if(e.key==='Enter'){e.target.blur();$('confirm').onclick()}};
+function readValue(input){
+ const raw=String(input.value).trim().replace(/[٠-٩]/g,v=>v.charCodeAt(0)-1632).replace(/[٫,]/,'.');
+ const v=Number(raw);
+ if(!/^\d+(?:\.\d+)?$/.test(raw)||v<lo[field]||v>hi[field]){
+  notice(lo[field]+' – '+hi[field]+' '+$('unit').textContent);return false
+ }
+ change(v);return true
+}
+$('num').onchange=e=>readValue(e.target);
+$('num').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('confirm').onclick()}};
 $('front').onclick=$('reset').onclick=move;
 $('back').onclick=()=>{size()[field]=baseline;choose(-1)};
-$('confirm').onclick=()=>{if(persist())choose(-1)};
+$('confirm').onclick=()=>{if(readValue($('num'))&&persist())choose(-1)};
 let draft;
 [...$('sex').children].forEach((b,k)=>b.onclick=()=>{data.sex=k;refresh();move()});
 $('person').onclick=()=>{draft=data.sex;$('name').value=data.name;$('overlay').hidden=false};
@@ -144,6 +169,7 @@ const fingers=new Map();let pinch,drag;
 function distance(){let [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)||1}
 function point(e){let r=view.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 view.onpointerdown=e=>{
+ spin(false);
  if(transition||fingers.size>=2)return;
  const p=point(e);
  view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,p);
@@ -158,12 +184,12 @@ view.onpointermove=e=>{
  fingers.set(e.pointerId,p);quick=true;
  if(fingers.size===2){
   const d=distance();
-  if(field>=0)change(pinch.v+(d-pinch.d)*.19);
+  if(field===7)return;else if(field>=0)change(pinch.v+(d-pinch.d)*.19);
   else pose.zoom=cl(pinch.z*d/pinch.d,.75,3)
  }else if(drag){
   if(Math.hypot(p.x-drag.x,p.y-drag.y)>7)drag.tap=-1;
   if(drag.grip>=0)change(drag.v+(drag.grip?1:-1)*(field?p.x-drag.x:p.y-drag.y)*.22);
-  else{pose.yaw+=dx*.013;pose.pitch=cl(pose.pitch+dy*.003,-.33,.33)}
+  else{pose.yaw+=dx*.013;pose.pitch=field===0?0:cl(pose.pitch+dy*.003,-.33,.33)}
  }
  paint()
 };

@@ -47,20 +47,28 @@ small{font-size:11px;color:var(--a)}
 #detailHeader{justify-content:flex-start}
 #notice{top:110px}
 @media(prefers-reduced-motion:reduce){#entry{transition:none}}
+#detailHeader{height:108px;justify-content:space-between;padding:6px 12px;background:#061a23}
+#entry{position:static;padding:8px 10px;border-color:#326168;box-shadow:none}
+#back{background:#452b36;color:#ffb9bb;border-color:#784451;border-radius:13px}
+#current{color:white;font-size:14px}
+#weight{position:absolute;bottom:18px;right:15px;border:1px solid #41717b;color:var(--a);background:#092730;border-radius:24px;padding:0 16px}
+#notice{top:110px}
+@media(max-width:325px){#detailHeader{padding:4px}#entry{padding:6px}#entry .line{gap:3px}}
+#spin{position:absolute;bottom:74px;left:15px;width:44px;height:44px;border-radius:50%;background:#10313c;color:var(--a);border:1px solid #47717a;font-size:13px;direction:ltr}
 </style>
 <main id=app>
 <header id=mapHeader><button id=person><i data-icon="layers"></i>خريطة القياسات</button><button id=save class=primary>حفظ</button></header>
-<header id=detailHeader hidden><button id=back aria-label="إلغاء" data-icon="back"></button><button id=front data-icon="rotate" aria-label="ضبط الزاوية"></button></header>
+<header id=detailHeader hidden><section id=entry hidden>
+<label id=current for=num></label>
+<div class=line><button id=back aria-label="إلغاء" data-icon="close"></button><label><input id=num maxlength=5 inputmode=decimal enterkeyhint=done autocomplete=off aria-labelledby=current><small id=unit>سم</small></label>
+<button id=confirm class=primary data-icon="check" aria-label="تثبيت القياس"></button></div>
+</section><button id=front data-icon="rotate" aria-label="إعادة عرض القياس"></button></header>
 <section id=stage>
 <canvas id=view aria-label="مانيكان تفاعلي"></canvas>
 <svg id=tape xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
-<button id=reset data-icon="rotate" aria-label="إعادة ضبط العرض"></button>
+<button id=weight>الوزن</button><button id=spin aria-label="دوران تلقائي">360°</button><button id=reset data-icon="rotate" aria-label="إعادة ضبط العرض"></button>
 </section>
-<section id=entry hidden>
-<label id=current for=num></label>
-<div class=line><label><input id=num maxlength=5 inputmode=decimal enterkeyhint=done autocomplete=off aria-labelledby=current><small>سم</small></label>
-<button id=confirm class=primary data-icon="check" aria-label="تثبيت القياس"></button></div>
-</section>
+
 <div id=overlay hidden><article><div class=line><h2>ملفي</h2><button id=cancel data-icon="close" aria-label="إغلاق"></button></div>
 <input id=name maxlength=32 autocomplete=given-name placeholder="الاسم">
 <div class=line id=sex><button>ذكر</button><button>أنثى</button></div><button id=accept class=primary>تم</button></article></div>

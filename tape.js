@@ -63,7 +63,7 @@ function guideSVG(w,h,field,cut,show,camera){
  const circle=([x,y],r,fill,border,stroke=1)=>'<circle cx="'+fmt(x)+'" cy="'+fmt(y)+'" r="'+r+'" fill="'+fill+'" stroke="'+border+'" stroke-width="'+stroke+'"/>';
  const teal='#66ffe0',acid='#ccff64',dark='#032628';
  grips=[];targets=[];
- if(show<=0)return '';
+ if(field===7||show<=0)return '';
  if(field<0){
   const cx=w*(.5+ox),floor=h*.5+focus*scale*cb;
   let svg='';
@@ -109,6 +109,19 @@ function guideSVG(w,h,field,cut,show,camera){
  let svg='',attrs=show>=1?'':'pathLength="100" stroke-dasharray="'+(100*show)+' 101"';
  if(ghost.length)svg+=path(route(ghost),teal,1.25,'stroke-dasharray="3 5" opacity="'+(.7*show)+'"');
  svg+=path(d,acid,13,attrs+' opacity=".12"')+path(d,acid,6,attrs+' opacity=".22"')+path(d,acid,2.7,attrs);
+ if(vertical||field===1){
+  const n=Math.round(vertical?modelH:shoulderWidth);
+  for(let k=0;k<=n*show;k++){
+   const t=k/n,idx=t*(points.length-1),i=Math.min(points.length-2,Math.floor(idx));
+   const [x,y]=points[i].map((v,j)=>v+(points[i+1][j]-v)*(idx-i));
+   const len=k%10===0?11:k%5===0?7:3;
+   svg+=path(line([x,y],vertical?[x-len,y]:[x,y-len]),k%5===0?acid:'#a1e3d9',1.2)
+  }
+  for(const pt of show===1?[first,last]:[first]){
+   const [x,y]=pt;
+   svg+=path(line([x-(vertical?14:0),y-(vertical?0:16)],[x+(vertical?14:0),y+(vertical?0:16)]),'white',2)
+  }
+ }
  if(show<1){
   const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   let remain=points.slice(1).reduce((sum,b,i)=>sum+len(points[i],b),0)*show,at=last;
@@ -122,8 +135,7 @@ function guideSVG(w,h,field,cut,show,camera){
  if(show>=1){
   grips=[first,last];
   for(let [x,y] of grips){
-   svg+=circle([x,y],19,'#bcff5924',acid,1)+circle([x,y],13,acid,dark,1.3);
-   svg+='<g transform="translate('+x+' '+y+') rotate('+(vertical?90:0)+')">'+path('M-3 -4l-4 4 4 4M3 -4l4 4-4 4',dark,1.8)+'</g>'
+   svg+=circle([x,y],12,'#09282ee0',acid,1.5)+circle([x,y],5,acid,'none');
   }
  }
  return svg

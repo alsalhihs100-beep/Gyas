@@ -34,7 +34,7 @@ for(let sex of [1,0]){
  }
 }
 let [x,y]=api().targets[2];touch('down',1,x,y);touch('up',1,x,y);tick();tick(1600);
-assert.equal(nodes.current.textContent,'الصدر');
+assert.equal(nodes.current.textContent,'إدخال الصدر');
 nodes.num.onchange({target:{value:'١٠٣٫٥'}});tick();assert.equal(nodes.num.value,103.5);
 nodes.confirm.onclick();tick();tick(520);centered();assert.equal(JSON.parse(store).sizes[0][2],103.5);
 console.log('14 guides, grip, pinch, point selection, Arabic decimals, save passed')
@@ -46,3 +46,7 @@ touch('down',1,15,15);touch('move',1,85,80);touch('up',1,85,80);tick();
 nodes.reset.onclick();tick();tick(520);centered();
 
 console.log('Front and center verified')
+nodes.weight.onclick();tick();tick(900);assert.equal(nodes.unit.textContent,'كجم');
+nodes.num.value='٧٥٫٥';nodes.confirm.onclick();tick();tick(550);assert.equal(JSON.parse(store).sizes[0][7],75.5);
+nodes.weight.onclick();tick();tick(900);nodes.num.value='80';nodes.num.onchange({target:nodes.num});nodes.back.onclick();tick();tick(550);nodes.weight.onclick();tick();tick(900);assert.equal(nodes.num.value,75.5);
+nodes.back.onclick();tick();tick(520);nodes.spin.onclick();tick();tick(60);assert(Math.abs(api().pose.yaw)>.01);nodes.spin.onclick();tick();
