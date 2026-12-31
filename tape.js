@@ -75,15 +75,11 @@ function guideSVG(w,h,field,cut,show,camera){
    if(!f)p=project([0,modelH,0]);
    else{
     const pts=sections[f].points.map(project);
-    p=pts.reduce((a,b)=>b[0]>a[0]?b:a)
+    p=pts.reduce((a,b)=>(f===2||f===4?b[0]<a[0]:b[0]>a[0])?b:a)
    }
    targets.push([p[0],p[1],f]);
-   const c=f===highlight?acid:'#79ffea';
+   const c='#79ffea';
    svg+=circle(p,11,'#123a48aa',c,.75)+circle(p,6,'#06202b',c,1.6)+circle(p,2.6,c,'none');
-  }
-  if(highlight>0){
-   const pts=sections[highlight].points.map(project),a=pts.reduce((a,b)=>b[0]<a[0]?b:a),b=pts.reduce((a,b)=>b[0]>a[0]?b:a);
-   if(highlight!==1)svg+=path(line(a,b),acid,2.2)
   }
   return svg
  }
@@ -113,6 +109,16 @@ function guideSVG(w,h,field,cut,show,camera){
  let svg='',attrs=show>=1?'':'pathLength="100" stroke-dasharray="'+(100*show)+' 101"';
  if(ghost.length)svg+=path(route(ghost),teal,1.25,'stroke-dasharray="3 5" opacity="'+(.7*show)+'"');
  svg+=path(d,acid,13,attrs+' opacity=".12"')+path(d,acid,6,attrs+' opacity=".22"')+path(d,acid,2.7,attrs);
+ if(show<1){
+  const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let remain=points.slice(1).reduce((sum,b,i)=>sum+len(points[i],b),0)*show,at=last;
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i],d=len(a,b);
+   if(d&&remain<=d){at=a.map((v,k)=>v+(b[k]-v)*remain/d);break}
+   remain-=d
+  }
+  svg+=circle(first,5,acid,dark)+circle(at,13,'#ccff6435',acid)+circle(at,4,'white',acid)
+ }
  if(show>=1){
   grips=[first,last];
   for(let [x,y] of grips){

@@ -23,11 +23,6 @@ header{height:clamp(64px,10vh,82px);padding:0 16px;flex:none;gap:8px}
 #stage{flex:1;isolation:isolate;position:relative;min-height:255px;background:radial-gradient(#88f4ed1f .82px,transparent .96px) 50% 50%/20px 20px}
 #view,#tape{position:absolute;display:block;inset:0;width:100%;height:100%;direction:ltr;touch-action:none}
 #tape{pointer-events:none}
-#delta{font-size:12px;color:var(--soft);min-height:21px;margin:4px auto 9px}
-#actions{gap:10px}#confirm{flex:1;height:49px}#undo{color:var(--soft);background:#11343e;height:49px}
-#app.detail #stage:after{content:"";position:absolute;inset:12px 18px;pointer-events:none;opacity:.74;background:linear-gradient(var(--a),var(--a)) top right/20px 1px,linear-gradient(var(--a),var(--a)) top right/1px 20px,linear-gradient(var(--a),var(--a)) top left/20px 1px,linear-gradient(var(--a),var(--a)) top left/1px 20px,linear-gradient(var(--a),var(--a)) bottom right/20px 1px,linear-gradient(var(--a),var(--a)) bottom right/1px 20px,linear-gradient(var(--a),var(--a)) bottom left/20px 1px,linear-gradient(var(--a),var(--a)) bottom left/1px 20px;background-repeat:no-repeat}
-#entry.wait #reading,#entry.wait #actions,#entry.wait #delta{opacity:0;visibility:hidden}
-#reading,#delta,#actions{transition:opacity .2s}
 #overlay{position:absolute;inset:0;background:#041319ab;backdrop-filter:blur(6px);z-index:5;display:flex;align-items:flex-end}
 article{width:100%;padding:16px 22px 30px;background:#10313c;border:1px solid #2c5864;border-radius:28px 28px 0 0}
 h2{font-size:19px}
@@ -36,50 +31,35 @@ h2{font-size:19px}
 #sex .on{border-color:var(--a);color:var(--a);background:#15494d}
 #accept{margin-top:19px;width:100%;height:50px}
 #notice{position:absolute;top:74px;left:50%;transform:translateX(-50%);border-radius:16px;padding:9px 17px;font-size:14px;color:var(--hi);background:#102429;z-index:8;white-space:nowrap}
-@media(max-height:650px){header{height:54px}footer{height:48px}#fields button.on{margin:1px 0}#entry{padding:3px 13px 9px}#num{font-size:32px}#tip{font-size:13px}#delta{margin:2px}#fields button{font-size:12px}}
-@media(max-width:355px){#hint{font-size:10px}#reading{gap:28px}#num{width:118px}#person{font-size:16px}#entry{padding-inline:8px}}
-#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 12px max(12px,env(safe-area-inset-bottom));flex:none}
-#fields{display:contents}
-#bar button{background:linear-gradient(140deg,#153e49,#0c2a35);border:1px solid #24505b;border-radius:19px;height:clamp(76px,11.6vh,105px);flex-direction:column;gap:1px;font-size:12px;line-height:1.4;padding:0;color:#c7e1e5;white-space:nowrap}
-#bar svg{width:27px;height:27px;color:#8ef6e1;stroke-width:1.45}
-#bar b{font-size:18px;font-weight:650;color:white;line-height:1.18}
-#bar small{font-size:10px;margin-right:3px;font-weight:400}
-#bar button.on{background:linear-gradient(135deg,#95ffe4,#46dfcc);border-color:#abffec;color:#05252b}
-#bar .on b,#bar .on svg{color:inherit}
-#bar #expand{background:#091f29;border:1px dashed #42717a;gap:6px}
-#bar.solo{display:flex;justify-content:center}
-#bar.solo #expand{flex-direction:row;width:145px;height:46px}
-#reset{position:absolute;left:13px;bottom:6px;border:1px solid #41707a;border-radius:50%;width:44px;height:44px;background:#10323c;color:var(--a)}
-#entry{padding:7px 16px max(12px,env(safe-area-inset-bottom));background:#0c2a34;border-radius:26px 26px 0 0;text-align:center;flex:none}
-#tip{margin:4px 0 9px;font-size:14px}
-#reading{display:flex;align-items:center;gap:9px;direction:ltr;justify-content:center}
-#editValue{display:flex;align-items:center;justify-content:center;background:#051e28;border:1px solid #488b87;border-radius:18px;gap:6px;flex:1;max-width:208px;min-width:0;color:var(--a)}
-#editValue:focus-within{border-color:var(--a)}
-#num{width:min(28vw,110px);padding:0;text-align:center;font:650 clamp(29px,8.6vw,36px)/1.55 system-ui;outline:none;user-select:text}
-#editValue svg{width:20px}
-#reading button{height:49px;width:49px;border-radius:16px;background:#1c4651;color:var(--a)}
-#slide{display:block;width:100%;height:38px;margin:1px 0;accent-color:var(--a);direction:ltr;touch-action:none}
-#entry.wait #slide{visibility:hidden}
-@media(max-height:660px){#bar{gap:5px;padding:5px 8px}#bar button{height:71px}#bar svg{height:21px}#stage{min-height:155px}#entry{padding:4px 11px}#slide{height:30px}#tip{font-size:12px}#num{line-height:1.3}#actions button{height:42px}}
-@media(max-width:355px){#bar button{font-size:11px}#bar b{font-size:16px}#bar{padding-inline:6px;gap:4px}}
+#app{min-height:0;background:radial-gradient(ellipse at 50% 43%,#184958,#04141d 80%)}
+#stage{min-height:0}
+#reset,#front,#back{width:44px;height:44px;border:1px solid #47717a;background:#0a2631cf;border-radius:50%;color:var(--a)}
+#reset{position:absolute;left:15px;bottom:18px}
+#entry{position:absolute;left:12px;top:10px;z-index:3;padding:8px 10px;background:#071e29ed;backdrop-filter:blur(14px);border:1px solid #58938e;border-radius:20px;box-shadow:0 10px 32px #00101555;transition:opacity .28s,transform .32s}
+#entry.wait{opacity:0;visibility:hidden;transform:translateY(-9px)}
+#current{display:block;font-size:13px;color:#bdeae4;margin:0 3px 5px}
+#entry .line{gap:6px}
+#entry .line label{display:flex;align-items:center;background:#001820;border:1px solid #336067;border-radius:12px;padding:0 6px;gap:3px}
+#entry .line label:focus-within{border-color:var(--a)}
+#num{font-size:22px;font-weight:600;direction:ltr;text-align:center;width:63px;height:42px;outline:0;padding:0;user-select:text}
+small{font-size:11px;color:var(--a)}
+#confirm{width:43px;height:44px;border-radius:13px}
+#detailHeader{justify-content:flex-start}
+#notice{top:110px}
+@media(prefers-reduced-motion:reduce){#entry{transition:none}}
 </style>
 <main id=app>
 <header id=mapHeader><button id=person><i data-icon="layers"></i>خريطة القياسات</button><button id=save class=primary>حفظ</button></header>
-<header id=detailHeader hidden><button id=back aria-label="إلغاء" data-icon="back"></button><b id=current></b><button id=front data-icon="rotate" aria-label="ضبط الزاوية"></button></header>
+<header id=detailHeader hidden><button id=back aria-label="إلغاء" data-icon="back"></button><button id=front data-icon="rotate" aria-label="ضبط الزاوية"></button></header>
 <section id=stage>
 <canvas id=view aria-label="مانيكان تفاعلي"></canvas>
 <svg id=tape xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
 <button id=reset data-icon="rotate" aria-label="إعادة ضبط العرض"></button>
 </section>
-<footer id=bar><div id=fields></div><button id=expand><i data-icon="expand"></i><span id=mode>جسم كامل</span></button></footer>
 <section id=entry hidden>
-<p id=tip></p>
-<div id=reading>
-<button id=minus data-icon="minus" aria-label="إنقاص"></button>
-<label id=editValue><input id=num maxlength=5 inputmode=decimal autocomplete=off aria-label="القيمة بالسنتيمتر"><small>سم</small><i data-icon="keys"></i></label>
-<button id=plus data-icon="plus" aria-label="زيادة"></button></div>
-<input type=range id=slide step=0.1 aria-label="ضبط المقاس"><div id=delta></div>
-<div id=actions class=line><button id=confirm class=primary><i data-icon="check"></i>تثبيت القياس</button><button id=undo>استرجاع</button></div>
+<label id=current for=num></label>
+<div class=line><label><input id=num maxlength=5 inputmode=decimal enterkeyhint=done autocomplete=off aria-labelledby=current><small>سم</small></label>
+<button id=confirm class=primary data-icon="check" aria-label="تثبيت القياس"></button></div>
 </section>
 <div id=overlay hidden><article><div class=line><h2>ملفي</h2><button id=cancel data-icon="close" aria-label="إغلاق"></button></div>
 <input id=name maxlength=32 autocomplete=given-name placeholder="الاسم">
