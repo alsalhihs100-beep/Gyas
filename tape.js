@@ -51,52 +51,76 @@ function section(field){
  return {points:path,y,cx,cz,width}
 }
 const fmt=x=>x.toFixed(2);
-function tapeSVG(w,h,field,cut,show,camera){
- if(field<0||show<=0)return '';
+let grips=[],targets=[];
+function guideSVG(w,h,field,cut,show,camera){
  const {scale,yaw,pitch,focus,ox,oy}=camera;
- let ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),cb=Math.cos(pitch),sb=Math.sin(pitch);
  function project([x,y,z]){
   return [w*(.5+ox)+(x*ca+z*sa)*scale,h*(.5+oy)-((y-focus)*cb-(z*ca-x*sa)*sb)*scale]
  }
- const dot=([x,y],r=4)=>'<circle cx="'+fmt(x)+'" cy="'+fmt(y)+'" r="'+r+'" fill="#f8ba62" stroke="#432e20" stroke-width="1.4"/>';
  const line=(a,b)=>'M'+a.map(fmt).join(' ')+'L'+b.map(fmt).join(' ');
- function path(d,color,weight,attr=''){
-  return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linejoin="round" stroke-linecap="round" '+attr+'/>'
- }
- if(field===0){
-  let top=project([0,modelH,0]),foot=project([0,0,0]),x=Math.max(16,top[0]-39*scale);
-  const a=[x,top[1]],b=[x,mix(top[1],foot[1],show)];
-  let ruler='';
-  for(let i=5;i<modelH*show;i+=5)ruler+=line([x,top[1]+i*scale],[x+(i%10?4:9),top[1]+i*scale]);
-  return path(line(a,b)+ruler,'#ffc979',1.5)+path(line(a,top)+(show>=1?line(b,foot):''),'#ffe3b8',1,'stroke-dasharray="4 4"')+dot(a)+dot(b)
- }
- if(!cut)return '';
- let p=cut.points.map(project),front=p,rear=[];
- if(field!==1){
-  let low=0,high=0;
-  p.forEach(([x],i)=>{if(x<p[low][0])low=i;if(x>p[high][0])high=i});
-  function half(step){
-   const list=[p[low]];
-   for(let i=low;i!==high&&list.length<=p.length;){i=(i+p.length+step)%p.length;list.push(p[i])}
-   return list
+ const path=(d,c,width,attr='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round" '+attr+'/>';
+ const circle=([x,y],r,fill,border,stroke=1)=>'<circle cx="'+fmt(x)+'" cy="'+fmt(y)+'" r="'+r+'" fill="'+fill+'" stroke="'+border+'" stroke-width="'+stroke+'"/>';
+ const teal='#66ffe0',acid='#ccff64',dark='#032628';
+ grips=[];targets=[];
+ if(show<=0)return '';
+ if(field<0){
+  const cx=w*(.5+ox),floor=h*.5+focus*scale*cb;
+  let svg='';
+  for(let j=0;j<3;j++)svg+='<ellipse cx="'+cx+'" cy="'+floor+'" rx="'+(scale*(19+5*j))+'" ry="'+(scale*(3+1.15*j))+'" fill="none" stroke="#4af9d7" opacity="'+(.6-.16*j)+'"/>';
+  const bx=w-cl(w*.27,91,122)-16;
+  const targetsY=[0,1,2,6,3,4,5];
+  for(let row=0;row<7;row++){
+   let f=targetsY[row],p;
+   if(!f)p=project([0,modelH,0]);
+   else{
+    const pts=sections[f].points.map(project);
+    p=pts.reduce((a,b)=>b[0]>a[0]?b:a)
+   }
+   targets.push([p[0],p[1],f]);
+   const y=h*(row+.5)/7,elbow=Math.max(p[0]+2,bx-31+row*1.5);
+   let c=f===highlight?acid:'#97ccc8';
+   svg+=path(line(p,[elbow,p[1]])+'L'+fmt(bx-6)+' '+fmt(y)+'H'+fmt(bx+3),c,f===highlight?1.55:1,'opacity=".82"');
+   svg+=circle(p,5.8,'#102e38',c,1)+circle(p,2.8,c,'none');
   }
-  front=half(-1);rear=half(1)
- }else if(p[0][0]>p[p.length-1][0])front=p.reverse();
- function route(list){return 'M'+list.map(v=>v.map(fmt).join(' ')).join('L')}
- let total=0,dist=[0];
- for(let i=1;i<front.length;i++){total+=Math.hypot(front[i][0]-front[i-1][0],front[i][1]-front[i-1][1]);dist.push(total)}
- function at(t){
-  t=cl(t,0,total);let i=1;
-  while(i<dist.length-1&&dist[i]<t)i++;
-  let f=(t-dist[i-1])/(dist[i]-dist[i-1]||1);
-  return front[i].map((v,j)=>mix(front[i-1][j],v,f))
+  if(highlight>0){
+   const pts=sections[highlight].points.map(project),a=pts.reduce((a,b)=>b[0]<a[0]?b:a),b=pts.reduce((a,b)=>b[0]>a[0]?b:a);
+   if(highlight!==1)svg+=path(line(a,b),acid,2.2)
+  }
+  return svg
  }
- let end=at(total*show),d=route(front.filter((p,i)=>dist[i]<total*show).concat([end])),marks='';
- for(let i=6;i<total*show-3;i+=6){
-  let [x,y]=at(i),a=at(i-1),b=at(i+1),n=Math.atan2(b[1]-a[1],b[0]-a[0]),len=i%30?2.5:5;
-  marks+=line([x+3*Math.sin(n),y-3*Math.cos(n)],[x+(3-len)*Math.sin(n),y-(3-len)*Math.cos(n)])
+ let total=0,points=[],ghost=[],vertical=field===0;
+ if(vertical){
+  const top=project([0,modelH,0]),base=project([0,0,0]),x=cl(top[0]-scale*41,22,w-22);
+  points=[[x,top[1]],[x,base[1]]];
+  ghost=[top,points[0],points[1],base]
+ }else if(!cut)return '';
+ else {
+  let p=cut.points.map(project);
+  if(field===1)points=p[0][0]>p[p.length-1][0]?p.reverse():p;
+  else{
+   let left=0,right=0;
+   p.forEach(([x],i)=>{if(x<p[left][0])left=i;if(x>p[right][0])right=i});
+   function half(step){
+    let list=[p[left]];
+    for(let i=left;i!==right&&list.length<=p.length;){i=(i+p.length+step)%p.length;list.push(p[i])}
+    return list
+   }
+   points=half(-1);ghost=half(1)
+  }
  }
- let svg=rear.length&&show>.55?path(route(rear),'#9b5726',1.7,'stroke-dasharray="4 4" opacity="'+fmt(.77*(show-.55)/.45)+'"'):'';
- svg+=path(d,'#55371e',9)+path(d,'#ffc369',7)+(marks?path(marks,'#663e18',1):'')+dot(front[0],5)+dot(end,5);
+ if(points.length<2)return '';
+ const route=ps=>'M'+ps.map(pt=>pt.map(fmt).join(' ')).join('L');
+ const first=points[0],last=points[points.length-1],d=route(points);
+ let svg='',attrs=show>=1?'':'pathLength="100" stroke-dasharray="'+(100*show)+' 101"';
+ if(ghost.length)svg+=path(route(ghost),teal,1.25,'stroke-dasharray="3 5" opacity="'+(.7*show)+'"');
+ svg+=path(d,acid,13,attrs+' opacity=".12"')+path(d,acid,6,attrs+' opacity=".22"')+path(d,acid,2.7,attrs);
+ if(show>=1){
+  grips=[first,last];
+  for(let [x,y] of grips){
+   svg+=circle([x,y],19,'#bcff5924',acid,1)+circle([x,y],13,acid,dark,1.3);
+   svg+='<g transform="translate('+x+' '+y+') rotate('+(vertical?90:0)+')">'+path('M-3 -4l-4 4 4 4M3 -4l4 4-4 4',dark,1.8)+'</g>'
+  }
+ }
  return svg
 }

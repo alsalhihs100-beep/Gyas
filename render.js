@@ -19,19 +19,33 @@ function shape(sex,size){
   let j=i*8+4*sex,k=i*3,x=src[j]/140,y=src[j+1]/140,z=src[j+2]/140,a=src[j+3]/14000,u=y/H,s=x<0?-1:1;
   let waist=smooth(.505,.62,u)*smooth(.732,.62,u),bust=smooth(.62,.732,u)*smooth(.804,.732,u),hips=smooth(.425,.505,u)*smooth(.62,.505,u);
   let sw=smooth(.732,.80,u)*smooth(.86,.806,u);
-  let delta=waist*mid+bust*chest+hips*hip;
+  let delta=waist*mid*.83+bust*chest*.76+hips*hip;
   let l=smooth(.245,.414,u)*smooth(.507,.43,u),cx=s*(sex?9.5:10.4),cz=sex?2.4:.45;
   let X=x*(1+delta+sw*shoulder)+(x-cx)*l*leg,Z=z+(z-1)*delta+(z-cz)*l*leg;
-  let acx=s*((sex?21.05:25.1)+cl((.695-u)*48,-5,5)),az=-2.4+cl((.65-u)*30,0,5);
-  let lift=arm*smooth(.51,.682,u)*smooth(.802,.723,u);
-  let offset=mix(sideClearance,.5*(w-W),smooth(.704,.795,u));
+  let acx=s*((sex?21.05:25.1)+cl((.695-u)*40,-4,4)),az=-2.4+cl((.65-u)*30,0,5);
+  let lift=arm*.66*smooth(.52,.674,u)*smooth(.815,.707,u);
+  let offset=mix(sideClearance*.82,.5*(w-W),smooth(.704,.795,u));
   X=mix(X,x+(x-acx)*lift+s*offset,a);
   Z=mix(Z,z+(z-az)*lift,a);
   X+=s*(2.8*smooth(.4,.11,u)+Math.max(0,t-T)*.13*smooth(.51,.42,u));
   // Keep adult cranial proportions independent from stature.
   let Y=y+(h-H)*mix(u,1,smooth(.74,.86,u));
+  X+=s*a*6*smooth(.82,.5,u);
   P[k]=X;P[k+1]=Y;P[k+2]=Z;
   meta[i*2]=a;meta[i*2+1]=occlusion[i*2+sex]/255;
+ }
+ // Fair the mannequin surface without changing the topology.
+ const weighted=new Float32Array(P.length),degree=new Uint16Array(N);
+ for(let pass=0;pass<6;pass++){
+  weighted.fill(0);degree.fill(0);
+  for(let j=0;j<ix.length;j+=3)for(let k=0;k<3;k++){
+   let a=ix[j+k],b=3*ix[j+(k+1)%3];degree[a]++;
+   for(let q=0;q<3;q++)weighted[3*a+q]+=P[b+q]
+  }
+  for(let i=0;i<N;i++){
+   let y=P[3*i+1]/h,amount=.42*smooth(.27,.45,y)*smooth(.9,.81,y)*(1-.9*meta[2*i]*smooth(.55,.48,y));
+   for(let j=0;j<3;j++)P[3*i+j]=mix(P[3*i+j],weighted[3*i+j]/(degree[i]||1),amount)
+  }
  }
  visible=[];normal.fill(0);
  for(let j=0;j<ix.length;j+=3){
@@ -89,7 +103,10 @@ function render(width,height,yaw,pitch,zoom,center){
  let q=y*width+x,z=proj[a+2]*w+proj[b+2]*u+proj[c+2]*v;
  if(z<=depth[q])continue;depth[q]=z;
  let light=proj[a+3]*w+proj[b+3]*u+proj[c+3]*v,spec=proj[a+4]*w+proj[b+4]*u+proj[c+4]*v;
- let red=232,green=228,blue=214;
+ const X=P[i*3]*w+P[ix[j+1]*3]*u+P[ix[j+2]*3]*v;
+ const Y=P[i*3+1]*w+P[ix[j+1]*3+1]*u+P[ix[j+2]*3+1]*v;
+ let wire=.30*(1-smooth(.02,.14,Math.abs(Math.sin(Y*1.09))))+.24*(1-smooth(.02,.1,Math.abs(Math.sin(X*1.2))));
+ let red=42+46*wire,green=143+204*wire,blue=145+183*wire;spec*=.38;
  q*=4;pixels[q]=red*light+spec;pixels[q+1]=green*light+.86*spec;pixels[q+2]=blue*light+.74*spec;pixels[q+3]=255
  }
  }

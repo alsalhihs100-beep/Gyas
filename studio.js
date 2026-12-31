@@ -1,6 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ back:'M4 12h16m-7-7 7 7-7 7',expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+ minus:'M5 12h14',plus:'M5 12h14M12 5v14',edit:'M4 16 16 4l4 4L8 20H4z',
  user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21c0-8 16-8 16 0',
  check:'m4 12 5 5L20 6',
  rotate:'M5 4v6h6 M5 10a8 8 0 1 1 1 8',
@@ -18,11 +21,12 @@ try{
  const old=JSON.parse(localStorage.getItem('profile'));
  if(old?.sizes?.length===2){
   data.name=String(old.name||'').slice(0,32);data.sex=old.sex?1:0;
-  data.sizes.forEach((row,k)=>row.forEach((v,i)=>{let n=old.sizes[k]?.[i];if(Number.isFinite(n))row[i]=cl(Math.round(n),lo[i],hi[i])}))
+  data.sizes.forEach((row,k)=>row.forEach((v,i)=>{let n=old.sizes[k]?.[i];if(Number.isFinite(n))row[i]=cl(Math.round(n*10)/10,lo[i],hi[i])}))
  }
 }catch{}
 const size=()=>data.sizes[data.sex];
-let reframe=false;
+const order=[0,1,2,6,3,4,5];
+let sections=[],highlight=2,full=false,baseline=0,reframe=false;
 let field=-1,dirty=true,frame=0,toast,quick=false,transition=null,progress=0,cut=null;
 let pose={yaw:.16,pitch:0,zoom:1,focus:.5,shift:0,cx:0,cz:0};
 let view=$('view'),gpu=null,ctx=null;
@@ -44,13 +48,13 @@ function metrics(){
 }
 function goal(){
  const {w,h,base}=metrics(),height=size()[0];
- if(field<0)return {yaw:.16,pitch:0,zoom:1,focus:.5,shift:0,cx:0,cz:0};
- const side=Math.min(.34,(cl(w*.23,80,110)+22)/w);
- let shift=-side/2;
- if(field===0)return {yaw:0,pitch:0,zoom:Math.min(1,(1-side)*w/(84*base)),focus:.5,shift,cx:0,cz:0};
+ const rail=full?w:w-cl(w*.27,91,122)-12;
+ if(field<0)return {yaw:.48,pitch:.09,zoom:Math.min(1,(rail-8)/(base*76)),focus:.5,shift:rail/w/2-.5,cx:0,cz:0};
+ let shift=0;
+ if(!field)return {yaw:0,pitch:0,zoom:.86,focus:.5,shift,cx:0,cz:0};
  let width=Math.max(cut?.width||1,[0,43,36,32,39,26,20][field]);
- let zoom=cl(Math.min((1-side-.11)*w/(width*base),h/(base*(field>=5?47:65))),1.12,4);
- return {yaw:[0,Math.PI,.19,-.27,Math.PI-.38,.24,-.38][field],pitch:field===1?.06:.225,zoom,focus:level[field],shift,cx:cut?.cx||0,cz:cut?.cz||0}
+ let zoom=cl(Math.min((.66)*w/(width*base),h/(base*(field>=5?47:65))),1,4);
+ return {yaw:[0,Math.PI,-.49,-.27,Math.PI-.38,.24,-.38][field],pitch:field===1?.06:.225,zoom,focus:level[field],shift,cx:cut?.cx||0,cz:cut?.cz||0}
 }
 const ease=t=>t*t*(3-2*t);
 function paint(rebuild=false){dirty=dirty||rebuild;if(!frame)frame=requestAnimationFrame(draw)}
@@ -58,7 +62,7 @@ function draw(now){
  frame=0;
  if(!view.clientWidth)return;
  const {w,h,span,base}=metrics(),height=size()[0];
- if(dirty){shape(data.sex,size());cut=section(field)}
+ if(dirty){shape(data.sex,size());if(field<0)sections=fields.map((_,i)=>section(i));cut=field>0?section(field):null}
  if(reframe&&!transition){let target=goal();pose.cx=target.cx;pose.cz=target.cz;pose.zoom=Math.min(pose.zoom,target.zoom);reframe=false}
  if(transition){
   const t=transition;if(t.start==null)t.start=now;
@@ -70,7 +74,7 @@ function draw(now){
   }
   progress=field<0?0:ease(cl((elapsed-t.ms)/t.line));
   if(elapsed>=t.ms+(field<0?0:t.line)){
-   transition=null;$('entry').hidden=field<0
+   transition=null;$('entry').classList.toggle('wait',false)
   }else paint()
  }
  const {yaw,pitch,zoom,focus,shift,cx,cz}=pose,scale=base*zoom;
@@ -89,37 +93,50 @@ function draw(now){
  dirty=false;
  const tape=$('tape');
  tape.setAttribute('viewBox','0 0 '+w+' '+h);
- tape.innerHTML=tapeSVG(w,h,field,cut,progress,{scale,yaw,pitch,focus:center[0],ox:offsetX,oy:offsetY})
+ tape.innerHTML=guideSVG(w,h,field,cut,field<0?Number(!transition&&!full):progress,{scale,yaw,pitch,focus:center[0],ox:offsetX,oy:offsetY})
 }
 function refresh(){
- mark('sex',data.sex);mark('fields',field+1);
- fields.forEach((name,i)=>{$('fields').children[i+1].innerHTML='<span>'+name+'</span><b>'+size()[i]+'<small>سم</small></b>'});
- $('who').textContent=data.name||'الاسم';
+ const map=field<0;
+ mark('sex',data.sex);mark('fields',order.indexOf(highlight));
+ order.forEach((i,j)=>$('fields').children[j].innerHTML='<span>'+fields[i]+'</span><b>'+size()[i]+'<small>سم</small></b>');
+ $('mapHeader').hidden=$('bar').hidden=!map;
+ $('fields').hidden=!map||full;
+ $('detailHeader').hidden=$('entry').hidden=map;
+ $('mode').textContent=full?'الخريطة':'جسم كامل';
+ $('hint').textContent=full?'اسحب للتدوير':'المس نقطة القياس';
  $('current').textContent=fields[field]||'';
- $('num').value=field<0?'':size()[field];
- $('caption').classList.toggle('overview',field<0);
- $('symbol').innerHTML=icon(field<0?'rotate':'tape');
- $('tip').textContent=field<0?'اختر القياس للتقريب':tips[field]
+ $('tip').textContent=tips[field]||'';
+ if(!map)reading()
+}
+function reading(){
+ const v=size()[field],diff=Math.round((v-baseline)*10)/10;
+ $('num').value=v;
+ $('delta').textContent=diff?(diff>0?'زيادة ':'نقصان ')+Math.abs(diff)+' سم':'اسحب طرف الخط أو باعد بين إصبعين'
+}
+function move(){
+ const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ transition={from:{...pose},start:null,ms:reduce?1:370,line:reduce?1:310};
+ $('entry').classList.toggle('wait',true);
+ quick=false;progress=0;reframe=false;fingers.clear();paint(true)
 }
 function choose(n){
- field=selected=n;reframe=false;progress=0;$('entry').hidden=true;quick=false;
- const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- transition={from:{...pose},start:null,ms:reduce?1:490,line:reduce?1:480};
- refresh();paint(true)
+ field=selected=n;full=false;
+ if(n>=0){highlight=n;baseline=size()[n]}
+ refresh();move()
 }
-for(let i=-1;i<7;i++){
+for(const i of order){
  const b=document.createElement('button');
- if(i===-1)b.innerHTML=icon('overview')+'<span>كامل</span>';
  b.onclick=()=>choose(i);$('fields').append(b)
 }
 function change(n){
  if(field<0)return;
- if(Number.isFinite(n))size()[field]=cl(Math.round(n),lo[field],hi[field]);
- reframe=true;refresh();paint(true)
+ if(Number.isFinite(n))size()[field]=cl(Math.round(n*10)/10,lo[field],hi[field]);
+ reframe=true;reading();paint(true)
 }
 $('num').onfocus=e=>e.target.select();
 $('num').onchange=e=>{
- let raw=e.target.value.trim().replace(/[٠-٩]/g,v=>v.charCodeAt(0)-1632);
+ if(field<0)return;
+ let raw=e.target.value.trim().replace(/[٠-٩]/g,v=>v.charCodeAt(0)-1632).replace(/[٫,]/,'.');
  let val=raw?Number(raw):NaN;
  if(!Number.isFinite(val)||val<lo[field]||val>hi[field])notice(lo[field]+' – '+hi[field]+' سم');
  change(val)
@@ -127,35 +144,56 @@ $('num').onchange=e=>{
 $('num').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('plus').onclick=()=>change(size()[field]+1);
 $('minus').onclick=()=>change(size()[field]-1);
-$('front').onclick=()=>choose(field);
-[...$('sex').children].forEach((b,k)=>b.onclick=()=>{data.sex=k;choose(field)});
-$('person').onclick=()=>{$('name').value=data.name;$('overlay').hidden=false};
-$('cancel').onclick=()=>$('overlay').hidden=true;
+$('front').onclick=$('reset').onclick=move;
+$('expand').onclick=()=>{full=!full;refresh();move()};
+$('undo').onclick=()=>change(baseline);
+$('back').onclick=()=>{size()[field]=baseline;choose(-1)};
+$('confirm').onclick=()=>{if(persist())choose(-1)};
+let draft;
+[...$('sex').children].forEach((b,k)=>b.onclick=()=>{data.sex=k;refresh();move()});
+$('person').onclick=()=>{draft=data.sex;$('name').value=data.name;$('overlay').hidden=false};
+$('cancel').onclick=()=>{data.sex=draft;$('overlay').hidden=true;refresh();move()};
 $('accept').onclick=()=>{
  const name=$('name').value.trim();
  if(!name){$('name').focus();return}
  data.name=name;$('overlay').hidden=true;refresh();persist()
 };
 $('save').onclick=()=>{if(persist())notice('تم الحفظ')};
-const fingers=new Map();let pinch;
+const fingers=new Map();let pinch,drag;
 function distance(){let [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y)||1}
+function point(e){let r=view.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 view.onpointerdown=e=>{
- view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(fingers.size===2)pinch=distance()
+ if(transition||fingers.size>=2)return;
+ const p=point(e);
+ view.setPointerCapture(e.pointerId);fingers.set(e.pointerId,p);
+ if(fingers.size===2){drag=null;pinch={d:distance(),v:size()[field],z:pose.zoom};return}
+ const dist=([x,y])=>Math.hypot(x-p.x,y-p.y);
+ const target=targets.slice().sort((a,b)=>dist(a)-dist(b))[0];
+ drag={...p,v:size()[field],grip:grips.findIndex(q=>dist(q)<28),tap:target&&dist(target)<25?target[2]:-1}
 };
 view.onpointermove=e=>{
  let a=fingers.get(e.pointerId);if(!a||transition)return;
- quick=true;const dx=e.clientX-a.x,dy=e.clientY-a.y;a.x=e.clientX;a.y=e.clientY;
+ const p=point(e),dx=p.x-a.x,dy=p.y-a.y;
+ fingers.set(e.pointerId,p);quick=true;
  if(fingers.size===2){
-  const d=distance();pose.zoom=cl(pose.zoom*d/pinch,1,4.5);pinch=d
- }else{
-  pose.yaw+=dx*.014;
-  if(pose.zoom>1.04)pose.focus=cl(pose.focus+dy/view.clientHeight/pose.zoom,.05,.95);
-  else pose.pitch=cl(pose.pitch+dy*.004,-.36,.36)
+  const d=distance();
+  if(field>=0)change(pinch.v+(d-pinch.d)*.19);
+  else if(full)pose.zoom=cl(pinch.z*d/pinch.d,.75,3)
+ }else if(drag){
+  if(Math.hypot(p.x-drag.x,p.y-drag.y)>7)drag.tap=-1;
+  if(drag.grip>=0)change(drag.v+(drag.grip?1:-1)*(field?p.x-drag.x:p.y-drag.y)*.22);
+  else{pose.yaw+=dx*.013;pose.pitch=cl(pose.pitch+dy*.003,-.33,.33)}
  }
  paint()
 };
-view.onlostpointercapture=e=>{fingers.delete(e.pointerId);quick=false;paint()};
-window.addEventListener('resize',()=>paint());
-refresh();paint(true);
+function release(e,tap){
+ if(!fingers.delete(e.pointerId))return;
+ quick=false;
+ if(tap&&drag&&drag.tap>=0)choose(drag.tap);
+ drag=null;paint()
+}
+view.onpointerup=e=>release(e,true);
+view.onpointercancel=view.onlostpointercapture=e=>release(e,false);
+window.addEventListener('resize',()=>{reframe=true;if(field<0&&!transition)pose=goal();paint()});
+refresh();pose=goal();paint(true);
 if(!data.name)$('person').onclick();

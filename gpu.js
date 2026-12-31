@@ -7,7 +7,7 @@ layout(location=2) in vec2 meta;
 uniform vec4 orbit;
 uniform vec3 frame;
 uniform vec2 shift;
-out vec3 n;
+out vec3 obj;out vec3 n;
 out vec4 surface;
 vec3 rotate(vec3 v){
  float z=orbit.x*v.z-orbit.y*v.x;
@@ -16,11 +16,11 @@ vec3 rotate(vec3 v){
 void main(){
  vec3 pos=rotate(p-vec3(0.,frame.z,0.));
  gl_Position=vec4(pos.xy*frame.xy+shift,-pos.z/200.,1.);
- n=rotate(normal);surface=vec4(p.xy,meta);
+ obj=p;n=rotate(normal);surface=vec4(p.xy,meta);
 }`;
 const fsSource=`#version 300 es
 precision highp float;
-in vec3 n;
+in vec3 obj;in vec3 n;
 in vec4 surface;
 
 out vec4 frag;
@@ -31,8 +31,14 @@ void main(){
  float spec=(pow(max(0.,dot(N,vec3(-.38,.38,.843))),23.)*29.
              +pow(max(0.,dot(N,vec3(.91,.36,.2))),8.)*87.
              +pow(1.-clamp(N.z,0.,1.),4.)*21.)*surface.w;
- vec3 body=vec3(232.,228.,214.)*light;
- frag=vec4((body+spec*vec3(1.,.91,.82))/255.,1.);
+ vec3 body=vec3(42.,143.,145.)*light;
+ float rim=pow(1.-clamp(N.z,0.,1.),2.);
+ vec3 col=body+spec*vec3(1.,.94,.86);
+ float Y=obj.y;float X=obj.x;
+  float grid=1.-smoothstep(.03,.12,abs(sin(Y*1.09)));
+  float mer=1.-smoothstep(.02,.075,abs(sin(X*1.2)));
+  col=body+vec3(46.,204.,183.)*(.65*rim+.30*grid+.24*mer)+.34*spec;
+ frag=vec4(col/255.,1.);
 }`;
 function renderer(canvas){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,depth:true});
