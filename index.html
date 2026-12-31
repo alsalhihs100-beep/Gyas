@@ -23,26 +23,6 @@ header{height:clamp(64px,10vh,82px);padding:0 16px;flex:none;gap:8px}
 #stage{flex:1;isolation:isolate;position:relative;min-height:255px;background:radial-gradient(#88f4ed1f .82px,transparent .96px) 50% 50%/20px 20px}
 #view,#tape{position:absolute;display:block;inset:0;width:100%;height:100%;direction:ltr;touch-action:none}
 #tape{pointer-events:none}
-#fields{position:absolute;right:12px;top:0;bottom:0;width:clamp(91px,27%,122px);display:grid;grid-template-rows:repeat(7,1fr)}
-#fields button{font-size:13px;flex-direction:column;gap:0;color:var(--soft);padding:0 1px;min-height:0;line-height:1.5;border-radius:0;border-bottom:1px solid var(--dim)}
-#fields button:last-child{border:none}
-#fields button b{font-size:clamp(18px,2.75vh,23px);color:white;line-height:1.32;font-weight:620;font-variant-numeric:tabular-nums}
-#fields button small{font-size:11px;margin-right:6px;color:var(--soft)}
-#fields button.on{background:var(--a);border-radius:12px;margin:5px 0;border:none;color:#06202b}
-#fields button.on b,#fields button.on small{color:inherit}
-footer{height:clamp(57px,10vh,82px);padding:0 13px max(2px,env(safe-area-inset-bottom))}
-#expand span{font-size:14px;color:#ebffff;font-weight:500}
-#hint{font-size:12px;color:var(--soft)}
-#entry{padding:8px 19px max(18px,env(safe-area-inset-bottom));background:linear-gradient(#061d25aa,var(--bg) 30%);text-align:center}
-#tip{font-size:14px;margin:3px auto 7px;min-height:22px}
-#reading{display:flex;align-items:center;justify-content:center;gap:12px;direction:ltr}
-#num{width:140px;text-align:center;font:650 42px/1.25 system-ui;letter-spacing:-1px;color:var(--a);padding:0 0 2px;user-select:text;border-bottom:1px dashed #63b6aa}
-#editValue{position:relative;display:flex;align-items:center}
-#editValue small{font-size:13px;position:absolute;right:100%;margin-right:5px;color:var(--a)}
-#editValue i{position:absolute;left:100%;margin-left:5px;color:#73cfc2;pointer-events:none}
-#editValue svg{width:16px}
-#reading button{width:42px;height:42px;color:var(--a);border:1px solid var(--dim);border-radius:50%;background:#133841}
-#reading{gap:40px}
 #delta{font-size:12px;color:var(--soft);min-height:21px;margin:4px auto 9px}
 #actions{gap:10px}#confirm{flex:1;height:49px}#undo{color:var(--soft);background:#11343e;height:49px}
 #app.detail #stage:after{content:"";position:absolute;inset:12px 18px;pointer-events:none;opacity:.74;background:linear-gradient(var(--a),var(--a)) top right/20px 1px,linear-gradient(var(--a),var(--a)) top right/1px 20px,linear-gradient(var(--a),var(--a)) top left/20px 1px,linear-gradient(var(--a),var(--a)) top left/1px 20px,linear-gradient(var(--a),var(--a)) bottom right/20px 1px,linear-gradient(var(--a),var(--a)) bottom right/1px 20px,linear-gradient(var(--a),var(--a)) bottom left/20px 1px,linear-gradient(var(--a),var(--a)) bottom left/1px 20px;background-repeat:no-repeat}
@@ -58,6 +38,30 @@ h2{font-size:19px}
 #notice{position:absolute;top:74px;left:50%;transform:translateX(-50%);border-radius:16px;padding:9px 17px;font-size:14px;color:var(--hi);background:#102429;z-index:8;white-space:nowrap}
 @media(max-height:650px){header{height:54px}footer{height:48px}#fields button.on{margin:1px 0}#entry{padding:3px 13px 9px}#num{font-size:32px}#tip{font-size:13px}#delta{margin:2px}#fields button{font-size:12px}}
 @media(max-width:355px){#hint{font-size:10px}#reading{gap:28px}#num{width:118px}#person{font-size:16px}#entry{padding-inline:8px}}
+#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:10px 12px max(12px,env(safe-area-inset-bottom));flex:none}
+#fields{display:contents}
+#bar button{background:linear-gradient(140deg,#153e49,#0c2a35);border:1px solid #24505b;border-radius:19px;height:clamp(76px,11.6vh,105px);flex-direction:column;gap:1px;font-size:12px;line-height:1.4;padding:0;color:#c7e1e5;white-space:nowrap}
+#bar svg{width:27px;height:27px;color:#8ef6e1;stroke-width:1.45}
+#bar b{font-size:18px;font-weight:650;color:white;line-height:1.18}
+#bar small{font-size:10px;margin-right:3px;font-weight:400}
+#bar button.on{background:linear-gradient(135deg,#95ffe4,#46dfcc);border-color:#abffec;color:#05252b}
+#bar .on b,#bar .on svg{color:inherit}
+#bar #expand{background:#091f29;border:1px dashed #42717a;gap:6px}
+#bar.solo{display:flex;justify-content:center}
+#bar.solo #expand{flex-direction:row;width:145px;height:46px}
+#reset{position:absolute;left:13px;bottom:6px;border:1px solid #41707a;border-radius:50%;width:44px;height:44px;background:#10323c;color:var(--a)}
+#entry{padding:7px 16px max(12px,env(safe-area-inset-bottom));background:#0c2a34;border-radius:26px 26px 0 0;text-align:center;flex:none}
+#tip{margin:4px 0 9px;font-size:14px}
+#reading{display:flex;align-items:center;gap:9px;direction:ltr;justify-content:center}
+#editValue{display:flex;align-items:center;justify-content:center;background:#051e28;border:1px solid #488b87;border-radius:18px;gap:6px;flex:1;max-width:208px;min-width:0;color:var(--a)}
+#editValue:focus-within{border-color:var(--a)}
+#num{width:min(28vw,110px);padding:0;text-align:center;font:650 clamp(29px,8.6vw,36px)/1.55 system-ui;outline:none;user-select:text}
+#editValue svg{width:20px}
+#reading button{height:49px;width:49px;border-radius:16px;background:#1c4651;color:var(--a)}
+#slide{display:block;width:100%;height:38px;margin:1px 0;accent-color:var(--a);direction:ltr;touch-action:none}
+#entry.wait #slide{visibility:hidden}
+@media(max-height:660px){#bar{gap:5px;padding:5px 8px}#bar button{height:71px}#bar svg{height:21px}#stage{min-height:155px}#entry{padding:4px 11px}#slide{height:30px}#tip{font-size:12px}#num{line-height:1.3}#actions button{height:42px}}
+@media(max-width:355px){#bar button{font-size:11px}#bar b{font-size:16px}#bar{padding-inline:6px;gap:4px}}
 </style>
 <main id=app>
 <header id=mapHeader><button id=person><i data-icon="layers"></i>خريطة القياسات</button><button id=save class=primary>حفظ</button></header>
@@ -65,16 +69,16 @@ h2{font-size:19px}
 <section id=stage>
 <canvas id=view aria-label="مانيكان تفاعلي"></canvas>
 <svg id=tape xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
-<div id=fields></div>
+<button id=reset data-icon="rotate" aria-label="إعادة ضبط العرض"></button>
 </section>
-<footer id=bar><button id=expand><i data-icon="expand"></i><span id=mode>جسم كامل</span></button><span id=hint>المس نقطة القياس</span><button id=reset data-icon="rotate" aria-label="إعادة ضبط العرض"></button></footer>
+<footer id=bar><div id=fields></div><button id=expand><i data-icon="expand"></i><span id=mode>جسم كامل</span></button></footer>
 <section id=entry hidden>
 <p id=tip></p>
 <div id=reading>
 <button id=minus data-icon="minus" aria-label="إنقاص"></button>
-<label id=editValue><input id=num maxlength=5 inputmode=decimal autocomplete=off aria-label="القيمة بالسنتيمتر"><small>سم</small><i data-icon="edit"></i></label>
+<label id=editValue><input id=num maxlength=5 inputmode=decimal autocomplete=off aria-label="القيمة بالسنتيمتر"><small>سم</small><i data-icon="keys"></i></label>
 <button id=plus data-icon="plus" aria-label="زيادة"></button></div>
-<div id=delta></div>
+<input type=range id=slide step=0.1 aria-label="ضبط المقاس"><div id=delta></div>
 <div id=actions class=line><button id=confirm class=primary><i data-icon="check"></i>تثبيت القياس</button><button id=undo>استرجاع</button></div>
 </section>
 <div id=overlay hidden><article><div class=line><h2>ملفي</h2><button id=cancel data-icon="close" aria-label="إغلاق"></button></div>

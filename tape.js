@@ -78,10 +78,8 @@ function guideSVG(w,h,field,cut,show,camera){
     p=pts.reduce((a,b)=>b[0]>a[0]?b:a)
    }
    targets.push([p[0],p[1],f]);
-   const y=h*(row+.5)/7,elbow=Math.max(p[0]+2,bx-31+row*1.5);
-   let c=f===highlight?acid:'#97ccc8';
-   svg+=path(line(p,[elbow,p[1]])+'L'+fmt(bx-6)+' '+fmt(y)+'H'+fmt(bx+3),c,f===highlight?1.55:1,'opacity=".82"');
-   svg+=circle(p,5.8,'#102e38',c,1)+circle(p,2.8,c,'none');
+   const c=f===highlight?acid:'#79ffea';
+   svg+=circle(p,11,'#123a48aa',c,.75)+circle(p,6,'#06202b',c,1.6)+circle(p,2.6,c,'none');
   }
   if(highlight>0){
    const pts=sections[highlight].points.map(project),a=pts.reduce((a,b)=>b[0]<a[0]?b:a),b=pts.reduce((a,b)=>b[0]>a[0]?b:a);

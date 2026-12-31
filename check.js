@@ -36,5 +36,5 @@ for(let sex of [1,0]){
 let [x,y]=api().targets[2];touch('down',1,x,y);touch('up',1,x,y);tick();tick(900);
 assert.equal(nodes.current.textContent,'الصدر');
 nodes.num.onchange({target:{value:'١٠٣٫٥'}});tick();assert.equal(nodes.num.value,103.5);
-nodes.confirm.onclick();tick();tick(520);assert.equal(JSON.parse(store).sizes[0][2],103.5);
+nodes.slide.oninput({target:{value:'103.7'}});tick();assert.equal(nodes.num.value,103.7);nodes.confirm.onclick();tick();tick(520);assert.equal(JSON.parse(store).sizes[0][2],103.7);
 console.log('14 guides, grip, pinch, undo, Arabic decimals, save passed')

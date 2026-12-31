@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const icons={
+ keys:'M2 5h20v14H2zM6 9h.5m3 0h.5m3 0h.5m3 0h.5M6 12h.5m3 0h.5m3 0h.5m3 0h.5M9 15h6',
  layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
  back:'M4 12h16m-7-7 7 7-7 7',expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
  minus:'M5 12h14',plus:'M5 12h14M12 5v14',edit:'M4 16 16 4l4 4L8 20H4z',
@@ -48,7 +49,7 @@ function metrics(){
 }
 function goal(){
  const {w,h,base}=metrics(),height=size()[0];
- const rail=full?w:w-cl(w*.27,91,122)-12;
+ const rail=w;
  if(field<0)return {yaw:.48,pitch:.09,zoom:Math.min(1,(rail-8)/(base*76)),focus:.5,shift:rail/w/2-.5,cx:0,cz:0};
  let shift=0;
  if(!field)return {yaw:0,pitch:0,zoom:.86,focus:.5,shift,cx:0,cz:0};
@@ -95,22 +96,35 @@ function draw(now){
  tape.setAttribute('viewBox','0 0 '+w+' '+h);
  tape.innerHTML=guideSVG(w,h,field,cut,field<0?Number(!transition&&!full):progress,{scale,yaw,pitch,focus:center[0],ox:offsetX,oy:offsetY})
 }
+function glyph(i){
+ const body='M6 2C4 7 10 10 6 17L5 22M18 2C20 7 14 10 18 17L19 22';
+ const paths=[
+ ['M9 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4M5 15v-4q4-4 8 0v4M7 11v10m4-10v10','M16 3h5m-2.5 0v18M16 21h5'],
+ ['M9 3v3L4 9q-2 1-2 5v5M15 3v3l5 3q2 1 2 5v5M7 14v7m10-7v7','M4 11h16M6 9l-2 2 2 2m12-4 2 2-2 2'],
+ ['M9 2v3L4 7l-2 8m13-13v3l5 2 2 8M6 9l2 12M18 9l-2 12','M5 11Q12 14 19 11M5 10v3m14-3v3'],
+ [body,'M5 12q7 3 14 0M5 10v4m14-4v4'],
+ ['M7 3Q8 6 5 10T4 22M17 3q-1 3 2 7t1 12M12 22v-4','M3 14q9 3 18 0M3 12v4m18-4v4'],
+ ['M5 2q-3 6 2 19M12 7l-1 14M12 7l2 14M19 2q3 6-1 19','M3 10l9 2M3 8v4m9-2v4'],
+ ['M6 3q10-2 11 6l4 11M10 7l2 8-1 6M6 9l1 11','M11 13l8-3M11 11v4m8-7v4']
+ ][i];
+ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path opacity=".78" d="'+paths[0]+'"/><path stroke-width="2" d="'+paths[1]+'"/></svg>'
+}
 function refresh(){
  const map=field<0;
  mark('sex',data.sex);mark('fields',order.indexOf(highlight));
- order.forEach((i,j)=>$('fields').children[j].innerHTML='<span>'+fields[i]+'</span><b>'+size()[i]+'<small>سم</small></b>');
+ order.forEach((i,j)=>$('fields').children[j].innerHTML=glyph(i)+'<span>'+fields[i]+'</span><b>'+size()[i]+'<small>سم</small></b>');
  $('mapHeader').hidden=$('bar').hidden=!map;
  $('fields').hidden=!map||full;
  $('detailHeader').hidden=$('entry').hidden=map;
  $('mode').textContent=full?'الخريطة':'جسم كامل';
- $('hint').textContent=full?'اسحب للتدوير':'المس نقطة القياس';
+ $('bar').classList.toggle('solo',full);$('reset').hidden=!map;
  $('current').textContent=fields[field]||'';
  $('tip').textContent=tips[field]||'';
  if(!map)reading()
 }
 function reading(){
  const v=size()[field],diff=Math.round((v-baseline)*10)/10;
- $('num').value=v;
+ $('num').value=v;Object.assign($('slide'),{min:lo[field],max:hi[field],value:v});
  $('delta').textContent=diff?(diff>0?'زيادة ':'نقصان ')+Math.abs(diff)+' سم':'اسحب طرف الخط أو باعد بين إصبعين'
 }
 function move(){
@@ -142,6 +156,7 @@ $('num').onchange=e=>{
  change(val)
 };
 $('num').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('slide').oninput=e=>change(Number(e.target.value));
 $('plus').onclick=()=>change(size()[field]+1);
 $('minus').onclick=()=>change(size()[field]-1);
 $('front').onclick=$('reset').onclick=move;

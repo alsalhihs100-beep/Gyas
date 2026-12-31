@@ -8,7 +8,7 @@ def H(*v):return struct.pack('<%dH'%len(v),*v)
 def align(x):return x+b'\0'*(-len(x)%4)
 def u(n):return bytes([n]) if n<128 else bytes([128+n%128])+u(n>>7)
 pkg='sa.gyas.jarrebai'
-versionCode=6
+versionCode=7
 def manifest():
  ids=dict(icon=0x1010002,theme=0x1010000,label=0x1010001,name=0x1010003,exported=0x1010010,minSdkVersion=0x101020c,versionCode=0x101021b,versionName=0x101021c,targetSdkVersion=0x1010270,allowBackup=0x1010280)
  strings=list(ids)
@@ -30,7 +30,7 @@ def manifest():
  intent=tag('intent-filter',{},tag('action',{'name':'android.intent.action.MAIN'})+tag('category',{'name':'android.intent.category.LAUNCHER'}))
  activity=tag('activity',dict(name=pkg+'.Main',exported=True),intent)
  app=tag('application',dict(icon=0x7f010000,label='جرب AI',theme=0x01030241,allowBackup=False),activity)
- body=tag('manifest',dict(package=pkg,versionCode=versionCode,versionName='5.0'),tag('uses-sdk',dict(minSdkVersion=26,targetSdkVersion=34))+app)
+ body=tag('manifest',dict(package=pkg,versionCode=versionCode,versionName='5.1'),tag('uses-sdk',dict(minSdkVersion=26,targetSdkVersion=34))+app)
  pair=I(idx('android'),ns)
  offsets=[];data=b''
  for s in strings:
@@ -124,5 +124,5 @@ def apk():
  block=Q(len(value))+value
  size=Q(len(block)+24)
  block=size+block+size+b'APK Sig Block 42'
- open('JarrebAI-5.0.apk','wb').write(a+block+b+end[:16]+I(offset+len(block))+end[20:])
+ open('JarrebAI-5.1.apk','wb').write(a+block+b+end[:16]+I(offset+len(block))+end[20:])
 if __name__=='__main__':apk()
