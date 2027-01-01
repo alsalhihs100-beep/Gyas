@@ -1,0 +1,13 @@
+*.glb
+*.apk
+*.p12
+*.jks
+*.key
+*.keystore
+*.txt
+rig*.js
+out.html
+icon.png
+three.min.js
+GLTFLoader.js
+__pycache__/
