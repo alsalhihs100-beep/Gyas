@@ -1,0 +1,12 @@
+<style>
+#rail #tryDress{position:fixed;left:2%;top:34%;width:clamp(50px,16vw,70px);padding:5px 2px;font-size:12px;line-height:1.45;box-shadow:0 4px 25px #12244140}
+#fitBar{position:fixed;z-index:60;bottom:2%;left:50%;transform:translateX(-50%);width:max-content;max-width:98vw;background:#11152bef;border-radius:24px;padding:6px;display:flex;align-items:center;gap:5px;border:1px solid #bdf4ff44}
+#fitBar button{font-size:13px;padding:0 12px;background:#30334c;height:40px}
+#fitBar button:first-child{background:#92f8fa;color:#151530}
+#fitStatus{position:fixed;top:2%;left:4%;z-index:65;background:#181937ed;color:white;font-size:13px;border-radius:22px;padding:10px}
+#cloth{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:5}
+#fitBar[hidden],#cloth[hidden],#fitStatus[hidden]{display:none!important}
+</style>
+<input hidden id="dressInput" type="file" accept="image/*">
+<div id="fitStatus" hidden role="status"></div>
+<div id="fitBar" hidden><button>تم</button><button>صورة أخرى</button><button>ضبط</button><button>إزالة</button></div>

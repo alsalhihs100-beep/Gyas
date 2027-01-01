@@ -1,0 +1,13 @@
+*.jar
+*.dex
+*.apk
+*.tflite
+*.wasm
+*.p12
+*.txt
+*.png
+*.mjs
+vision*.js
+weights.js
+index.html
+__pycache__/
